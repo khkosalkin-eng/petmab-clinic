@@ -551,6 +551,7 @@
   .ai-sug[hidden]{display:none}
   .ai-sug-item{display:block;width:100%;text-align:left;padding:.4rem .55rem;border:1px solid var(--border);background:var(--surface-2);border-radius:8px;color:var(--fg);font-family:var(--kh);font-size:.82rem;cursor:pointer}
   .ai-sug-item:hover,.ai-sug-item:focus-visible{border-color:var(--accent);outline:none}
+  .med-clear{font-size:.72rem;padding:.3rem .55rem;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);border-radius:8px;cursor:pointer;white-space:nowrap;font-family:var(--kh);align-self:center}
 </style>
 </head>
 <body>
@@ -1643,6 +1644,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
             '<input class="med-name" data-f="name" autocomplete="off" value="'+esc(m.name)+'" placeholder="ឈ្មោះថ្នាំ — វាយ ឬជ្រើសរើស">'+
             '<div class="dx-list" hidden></div>'+
           '</div>'+
+          '<button class="med-clear" type="button" title="សម្អាតជួរនេះ">Clear</button>'+
           '<button class="rm" type="button" title="លុបថ្នាំ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>'+
         '</div>'+
         '<div class="med-detail"'+(m.name?'':' hidden')+'>'+
@@ -1670,6 +1672,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
         DRUGS,function(x){return x.n;},function(x){return x.f;},
         function(x){return x.n+" "+x.e+" "+(x.f||"");},
         function(x){draft.treatment.meds[i].name=x.n;if(x.pre){for(var k in x.pre)draft.treatment.meds[i][k]=x.pre[k];renderMeds();}else toggleDetail();},"ប្រើថ្នាំ");
+      card.querySelector(".med-clear").onclick=function(){draft.treatment.meds[i]=newMed();renderMeds();};
       card.querySelector(".rm").onclick=function(){
         draft.treatment.meds.splice(i,1);
         if(!draft.treatment.meds.length)draft.treatment.meds.push(newMed());
