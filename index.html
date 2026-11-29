@@ -552,6 +552,26 @@
   .ai-sug-item{display:block;width:100%;text-align:left;padding:.4rem .55rem;border:1px solid var(--border);background:var(--surface-2);border-radius:8px;color:var(--fg);font-family:var(--kh);font-size:.82rem;cursor:pointer}
   .ai-sug-item:hover,.ai-sug-item:focus-visible{border-color:var(--accent);outline:none}
   .med-clear{font-size:.72rem;padding:.3rem .55rem;border:1px solid var(--border);background:var(--surface-2);color:var(--muted);border-radius:8px;cursor:pointer;white-space:nowrap;font-family:var(--kh);align-self:center}
+  /* screen transitions */
+  [data-vt]{animation-duration:.42s;animation-timing-function:cubic-bezier(.22,.8,.24,1);animation-fill-mode:both}
+  [data-vt="fwd"]{animation-name:vtFwd}
+  [data-vt="back"]{animation-name:vtBack}
+  [data-vt]>*{animation:vtItem .5s cubic-bezier(.22,.8,.24,1) both}
+  [data-vt]>*:nth-child(1){animation-delay:.02s}[data-vt]>*:nth-child(2){animation-delay:.07s}[data-vt]>*:nth-child(3){animation-delay:.12s}
+  [data-vt]>*:nth-child(4){animation-delay:.17s}[data-vt]>*:nth-child(5){animation-delay:.22s}[data-vt]>*:nth-child(n+6){animation-delay:.27s}
+  @keyframes vtFwd{from{opacity:0;transform:translateX(26px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes vtBack{from{opacity:0;transform:translateX(-22px) scale(.99)}to{opacity:1;transform:none}}
+  @keyframes vtItem{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){[data-vt],[data-vt]>*{animation:none!important}}
+  html[data-vtstyle="fade"] [data-vt]{animation-name:vtFade}
+  html[data-vtstyle="zoom"] [data-vt]{animation-name:vtZoom}
+  html[data-vtstyle="rise"] [data-vt]{animation-name:vtRise}
+  html[data-vtstyle="none"] [data-vt],html[data-vtstyle="none"] [data-vt]>*{animation:none!important}
+  html[data-vtstyle="fade"] [data-vt]>*,html[data-vtstyle="zoom"] [data-vt]>*{animation-name:vtFadeItem}
+  @keyframes vtFade{from{opacity:0}to{opacity:1}}
+  @keyframes vtZoom{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+  @keyframes vtRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @keyframes vtFadeItem{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -1030,7 +1050,30 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     hb.onclick=goHome;
     document.body.appendChild(hb);
   }
-  function render(){ try{ renderCore(); } finally{ ensureHome(); } }
+  /* animation style choice (remembered on this device) */
+  function getVtStyle(){try{return localStorage.getItem("vtstyle")||"slide";}catch(e){return "slide";}}
+  function setVtStyle(v){try{localStorage.setItem("vtstyle",v);}catch(e){}document.documentElement.setAttribute("data-vtstyle",v);}
+  document.documentElement.setAttribute("data-vtstyle",getVtStyle());
+  document.addEventListener("change",function(e){if(e.target&&e.target.id==="animStyle")setVtStyle(e.target.value);});
+  /* smooth transition when the screen changes: deeper screens slide in, going back eases out */
+  var _vtKey=null,_vtRank=0;
+  function vtRank(){return view==="visitform"?3:view==="patientform"?2:(selId&&view!=="list")||(selId&&window.matchMedia("(max-width:859px)").matches)?1:0;}
+  function vtPlay(dir){
+    var els=[mainEl];
+    if(window.matchMedia("(max-width:859px)").matches)els=[view==="list"?sideEl:mainEl];
+    els.forEach(function(el){
+      el.removeAttribute("data-vt");void el.offsetWidth;el.setAttribute("data-vt",dir);
+      clearTimeout(el._vtT);el._vtT=setTimeout(function(){el.removeAttribute("data-vt");},900);
+    });
+  }
+  function render(){
+    var key=view+"|"+(selId||"");
+    var changed=_vtKey!==null&&key!==_vtKey;
+    var rank=vtRank(),dir=rank>=_vtRank?"fwd":"back";
+    try{ renderCore(); } finally{ ensureHome(); }
+    if(changed)vtPlay(dir);
+    _vtKey=key;_vtRank=rank;
+  }
   function renderCore(){
     document.getElementById("clinicName").innerHTML=brandHTML(db.clinicName||BRAND);
     renderList();
@@ -1758,6 +1801,8 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
         return '<div class="field"><label>ឈ្មោះគ្លីនិក</label>'+
           '<input id="s_name" value="'+esc(db.clinicName||"")+'" placeholder="ឈ្មោះគ្លីនិករបស់អ្នក"></div>'+
           '<div class="ref-note">☁️ ទិន្នន័យរក្សាទុកក្នុង <b>Cloud (Supabase)</b> — ចែករំលែកគ្រប់ឧបករណ៍ដែលបើកតំណ/ឯកសារនេះ លេខរៀងតែមួយ។ ត្រូវការ internet។</div>'+
+          '<div class="field" style="margin-top:1rem"><label>Animation ពេលប្ដូរអេក្រង់ (ឧបករណ៍នេះ)</label>'+
+            '<select id="animStyle">'+[["slide","អូសចូល (ស្តង់ដារ)"],["fade","រលាយចូល"],["zoom","ពង្រីកចូល"],["rise","ឡើងលើ"],["none","គ្មាន animation"]].map(function(o){return '<option value="'+o[0]+'"'+(getVtStyle()===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>'+
           '<div style="margin-top:1rem;color:var(--muted);font-size:.8rem">អ្នកជំងឺសរុបៈ <b>'+db.patients.length+'</b> នាក់</div>'+
           '<div style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--border)">'+
             '<div style="color:var(--muted);font-size:.8rem;margin-bottom:.5rem">ចូលដោយ៖ <b>'+esc((session&&(session.name||session.username))||"")+'</b>'+(isAdmin()?' (Admin)':'')+'</div>'+
