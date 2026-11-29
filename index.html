@@ -520,9 +520,16 @@
     #homeFab{left:392px}
     .topbar .iconbtn{width:34px;height:34px}
   }
+  /* top info bar: clock (Phnom Penh time) and weather */
+  .infobar{display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap;min-height:31px;padding:.3rem max(16px,env(safe-area-inset-left,0px)) .3rem max(16px,env(safe-area-inset-right,0px));background:var(--sidebar-bg);border-bottom:1px solid var(--border);font-family:var(--kh);font-size:.8rem;color:var(--muted)}
+  .ib-clock{color:var(--fg);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .ib-sep{width:4px;height:4px;border-radius:50%;background:var(--faint)}
+  .ib-wx{white-space:nowrap}
+  @media(min-width:860px){.app{height:calc(100% - 31px);min-height:0}}
 </style>
 </head>
 <body>
+<div class="infobar" id="infoBar"><span class="ib-clock" id="clockTxt">--:--</span><span class="ib-sep"></span><span class="ib-wx" id="wxTxt">អាកាសធាតុកំពុងផ្ទុក...</span></div>
 <div class="app" id="app">
   <!-- top bar: shown on mobile and as sidebar header controls -->
   <div class="side" id="side">
@@ -1858,6 +1865,46 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     },150);
   });
 
+  /* clock (Phnom Penh time) and weather (Open-Meteo, no key needed) */
+  var WX_DAYS=["អាទិត្យ","ច័ន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"];
+  function phnomParts(){
+    var p={};
+    new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Phnom_Penh",hour:"2-digit",minute:"2-digit",hour12:false,day:"numeric",month:"numeric",year:"numeric"})
+      .formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});
+    return p;
+  }
+  function tickClock(){
+    var el=document.getElementById("clockTxt");if(!el)return;
+    var p=phnomParts();
+    var wd=WX_DAYS[new Date(Date.UTC(+p.year,+p.month-1,+p.day)).getUTCDay()];
+    el.textContent=wd+" "+p.day+" "+KMs[+p.month-1]+" "+p.year+" · ម៉ោង "+p.hour+":"+p.minute;
+  }
+  function wxDesc(c){
+    if(c===0)return "☀ ថ្ងៃស្រឡះ";
+    if(c>=1&&c<=3)return "⛅ មានពពក";
+    if(c===45||c===48)return "☁ អ័ព្ទ";
+    if(c>=51&&c<=67)return "🌧 ភ្លៀងតិចៗ";
+    if(c>=80&&c<=82)return "🌧 ភ្លៀងធ្លាក់";
+    if(c>=95)return "⛈ ព្យុះផ្គររន្ទះ";
+    return "";
+  }
+  async function loadWeather(){
+    var el=document.getElementById("wxTxt");if(!el)return;
+    try{
+      var r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=11.5564&longitude=104.9282&current=temperature_2m,weather_code&timezone=Asia%2FPhnom_Penh");
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      var d=await r.json();
+      var t=Math.round(d.current.temperature_2m);
+      el.textContent="ភ្នំពេញ "+t+"°C "+wxDesc(d.current.weather_code);
+    }catch(e){
+      el.textContent="អាកាសធាតុមិនទាន់មាន";
+    }
+  }
+  function startInfoBar(){
+    tickClock();setInterval(tickClock,15000);
+    loadWeather();setInterval(loadWeather,30*60*1000);
+  }
+  startInfoBar();
   boot();
 })();
 </script>
