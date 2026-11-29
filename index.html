@@ -592,6 +592,14 @@
   .kc-d.sel{background:var(--accent);color:var(--accent-fg)}
   .kc-quick{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.5rem}
   .kc-quick button{font-size:.75rem}
+  .backbtn{display:inline-flex;align-items:center;gap:.35rem;margin:0 0 .7rem;padding:.35rem .8rem;border:1px solid var(--border);background:var(--surface);border-radius:999px;font-family:var(--kh);font-size:.82rem;color:var(--fg);cursor:pointer;align-self:flex-start}
+  .backbtn:hover{border-color:var(--accent);color:var(--accent)}
+  #backFab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:44;display:flex;align-items:center;gap:.35rem;height:46px;padding:0 1rem 0 .7rem;border:none;border-radius:999px;background:var(--accent);color:var(--accent-fg);font-family:var(--kh);font-weight:700;font-size:.85rem;box-shadow:0 10px 24px -10px rgba(16,34,42,.55);cursor:pointer}
+  #backFab svg{width:20px;height:20px;flex:none}
+  #backFab:active{transform:translateY(1px)}
+  @media(max-width:859px){#backFab span{display:none}#backFab{padding:0;width:46px;justify-content:center}}
+  #backFab{touch-action:none;cursor:grab;user-select:none}
+  #backFab:active{cursor:grabbing}
 </style>
 </head>
 <body>
@@ -1142,13 +1150,59 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       clearTimeout(el._vtT);el._vtT=setTimeout(function(){el.removeAttribute("data-vt");},900);
     });
   }
+  /* back button: remembers the screens visited and goes back one at a time */
+  var _stack=[],_prevState=null,_goingBack=false;
   function render(){
     var key=view+"|"+(selId||"");
     var changed=_vtKey!==null&&key!==_vtKey;
-    var rank=vtRank(),dir=rank>=_vtRank?"fwd":"back";
-    try{ renderCore(); } finally{ ensureHome(); }
+    if(changed&&!_goingBack&&_prevState){_stack.push(_prevState);if(_stack.length>30)_stack.shift();}
+    var rank=vtRank(),dir=_goingBack?"back":(rank>=_vtRank?"fwd":"back");
+    _goingBack=false;
+    try{ renderCore(); } finally{ ensureHome(); ensureBack(); }
     if(changed)vtPlay(dir);
-    _vtKey=key;_vtRank=rank;
+    _vtKey=key;_vtRank=rank;_prevState={view:view,selId:selId};
+  }
+  function ensureBack(){
+    var old=mainEl.querySelector(".backbtn");if(old)old.remove();
+    var fab=document.getElementById("backFab");
+    var show=_stack.length>0&&(view!=="list"||selId);
+    if(!show){if(fab)fab.remove();return;}
+    if(!fab){fab=document.createElement("button");fab.type="button";fab.id="backFab";fab.title="ត្រឡប់ក្រោយ";fab.setAttribute("aria-label","ត្រឡប់ក្រោយ");
+      fab.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>ត្រឡប់ក្រោយ</span>';
+      document.body.appendChild(fab);dragFab(fab);}
+    var b=document.createElement("button");b.type="button";b.className="backbtn";b.textContent="← ត្រឡប់ក្រោយ";
+    b.onclick=goBack;mainEl.insertBefore(b,mainEl.firstChild);
+  }
+  /* the floating back button can be dragged anywhere; its place is remembered on this device */
+  function dragFab(fab){
+    function put(x,y){
+      var w=fab.offsetWidth,h=fab.offsetHeight;
+      x=Math.max(4,Math.min(window.innerWidth-w-4,x));y=Math.max(4,Math.min(window.innerHeight-h-4,y));
+      fab.style.left=x+"px";fab.style.top=y+"px";fab.style.right="auto";fab.style.bottom="auto";
+    }
+    try{var sp=JSON.parse(localStorage.getItem("backFabPos")||"null");if(sp)put(sp.fx*window.innerWidth,sp.fy*window.innerHeight);}catch(e){}
+    var sx=0,sy=0,ox=0,oy=0,down=false,moved=false;
+    fab.addEventListener("pointerdown",function(e){down=true;moved=false;sx=e.clientX;sy=e.clientY;var r=fab.getBoundingClientRect();ox=r.left;oy=r.top;try{fab.setPointerCapture(e.pointerId);}catch(x){}});
+    fab.addEventListener("pointermove",function(e){
+      if(!down)return;
+      var dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!moved&&Math.abs(dx)+Math.abs(dy)>8)moved=true;
+      if(moved)put(ox+dx,oy+dy);
+    });
+    function end(){
+      if(!down)return;down=false;
+      if(moved){var r=fab.getBoundingClientRect();try{localStorage.setItem("backFabPos",JSON.stringify({fx:r.left/window.innerWidth,fy:r.top/window.innerHeight}));}catch(e){}}
+      else goBack();
+    }
+    fab.addEventListener("pointerup",end);
+    fab.addEventListener("pointercancel",function(){down=false;});
+    window.addEventListener("resize",function(){var r=fab.getBoundingClientRect();if(fab.style.left)put(r.left,r.top);});
+  }
+  function goBack(){
+    var p;while((p=_stack.pop())&&(p.view==="patientform"||p.view==="visitform")){}
+    _goingBack=true;
+    if(!p){_stack.length=0;goHome();return;}
+    view=p.view;selId=p.selId;render();
   }
   function renderCore(){
     document.getElementById("clinicName").innerHTML=brandHTML(db.clinicName||BRAND);
