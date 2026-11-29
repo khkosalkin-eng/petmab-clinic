@@ -544,6 +544,8 @@
   .ai-form input{flex:1;min-width:0;border:1px solid var(--border);background:var(--surface-2);border-radius:10px;padding:.5rem .6rem;font-family:var(--kh);font-size:.85rem}
   .ai-form input:focus{outline:none;box-shadow:var(--ring);border-color:var(--accent)}
   .ai-form .btn{padding:.5rem .8rem;font-size:.85rem}
+  .ai-msg .k{color:var(--muted);font-weight:600}
+  .ai-msg b{display:block;margin-bottom:.25rem;font-size:.9rem}
   @media(max-width:859px){.ai-fab span{display:none}.ai-fab{padding:0;width:46px;justify-content:center}}
 </style>
 </head>
@@ -585,15 +587,15 @@
 
 <div id="modalRoot"></div>
 <div id="printRoot"></div>
-<button class="ai-fab" id="aiFab" type="button" aria-label="ជំនួយថ្នាំ AI" title="ជំនួយថ្នាំ AI">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9 10h6M9 13.5h4"/></svg><span>AI ថ្នាំ</span>
+<button class="ai-fab" id="aiFab" type="button" aria-label="ស្វែងរកព័ត៌មានថ្នាំ" title="ស្វែងរកព័ត៌មានថ្នាំ">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg><span>ស្វែងរកថ្នាំ</span>
 </button>
-<section class="ai-panel" id="aiPanel" hidden aria-label="ជំនួយថ្នាំ AI">
-  <header class="ai-h"><b>ជំនួយថ្នាំ (AI)</b><button class="ai-x" id="aiClose" type="button" aria-label="បិទ">✕</button></header>
-  <div class="ai-log" id="aiLog"><div class="ai-note">សួរអំពីឈ្មោះថ្នាំ ប្រភេទ ឬកម្រិតប្រើប្រាស់។ ព័ត៌មាននេះសម្រាប់ជាការយោង ត្រូវពិនិត្យជាមួយគ្រូពេទ្យ ឬឱសថការីមុនប្រើ។</div></div>
+<section class="ai-panel" id="aiPanel" hidden aria-label="ព័ត៌មានថ្នាំ">
+  <header class="ai-h"><b>ព័ត៌មានថ្នាំ</b><button class="ai-x" id="aiClose" type="button" aria-label="បិទ">✕</button></header>
+  <div class="ai-log" id="aiLog"><div class="ai-note">វាយឈ្មោះថ្នាំ ឬប្រភេទ (ឧ. ថ្នាំគ្រុន ឬ រាគ)។ ព័ត៌មាននេះសម្រាប់ជាការយោង ត្រូវពិនិត្យជាមួយគ្រូពេទ្យ ឬឱសថការីមុនប្រើ។</div></div>
   <form class="ai-form" id="aiForm" autocomplete="off">
-    <input id="aiIn" maxlength="600" placeholder="ឧ. Paracetamol កម្រិតប្រើសម្រាប់កុមារ">
-    <button class="btn btn-primary" type="submit">ផ្ញើ</button>
+    <input id="aiIn" maxlength="60" placeholder="ឧ. Paracetamol ឬ ថ្នាំគ្រុន">
+    <button class="btn btn-primary" type="submit">ស្វែងរក</button>
   </form>
 </section>
 <div class="boot" id="bootOverlay" hidden></div>
@@ -1934,29 +1936,57 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     tickClock();setInterval(tickClock,15000);
     loadWeather();setInterval(loadWeather,30*60*1000);
   }
-  /* AI drug helper: asks the server function, which holds the API key */
-  (function aiHelper(){
+  /* drug information: a built-in list, no internet and no paid service */
+  (function drugInfo(){
+    var DRUGS=[
+      {en:"Paracetamol",km:"ប៉ារ៉ាសេតាម៉ុល",brands:"Panadol Tylenol",cls:"ថ្នាំបន្ថយគ្រុន និងកាត់ការឈឺចាប់",use:"គ្រុនក្ដៅ ឈឺក្បាល ឈឺចាប់ស្រាល-មធ្យម",adult:"500–1000 mg ក្នុងមួយដង ចន្លោះ 4–6 ម៉ោង។ ដោយខ្លួនឯងមិនលើស 3 g ក្នុងមួយថ្ងៃ",child:"10–15 mg/kg ក្នុងមួយដង ចន្លោះ 4–6 ម៉ោង។ អតិបរមា 60 mg/kg ក្នុងមួយថ្ងៃ",when:"ក្រោយបាយ ឬតាមចាំបាច់",warn:"កុំប្រើលើសកម្រិត (ប៉ះពាល់ថ្លើម)។ ថ្លើមខ្សោយ ឬផឹកស្រាច្រើន ត្រូវប្រុងប្រយ័ត្ន"},
+      {en:"Ibuprofen",km:"អ៊ីប៉ូប្រូហ្វេន",brands:"Brufen Advil",cls:"ថ្នាំប្រឆាំងការរលាក (NSAID)",use:"ឈឺចាប់ រលាក គ្រុនក្ដៅ",adult:"200–400 mg ក្នុងមួយដង ចន្លោះ 4–6 ម៉ោង។ ដោយខ្លួនឯងមិនលើស 1200 mg ក្នុងមួយថ្ងៃ",child:"5–10 mg/kg ក្នុងមួយដង ចន្លោះ 6–8 ម៉ោង (ពីអាយុ 6 ខែឡើង)",when:"ក្រោយបាយជានិច្ច",warn:"ហាមប្រើពេលសង្ស័យគ្រុនឈាមរលួយ (ដេងហ្គេ) ព្រោះអាចធ្វើឱ្យលេចឈាម (ប្រើ Paracetamol ជំនួស)។ ដំបៅក្រពះ ខ្សោយតម្រងនោម ហឺត ឬមានផ្ទៃពោះ ត្រូវប្រុងប្រយ័ត្ន ឬមិនប្រើ"},
+      {en:"Amoxicillin",km:"អាម៉ុកស៊ីស៊ីលីន",brands:"Amoxil",cls:"ថ្នាំអង់ទីប៊ីយ៉ូទិច (បាក់តេរី)",use:"ការឆ្លងបាក់តេរី ឧ. បំពង់ក ត្រចៀក ផ្លូវដង្ហើម ផ្លូវទឹកនោម",adult:"500 mg ក្នុងមួយដង ចន្លោះ 8 ម៉ោង ឬ 875 mg ចន្លោះ 12 ម៉ោង។ រយៈពេលតាមគ្រូ (ជាទូទៅ 5–7 ថ្ងៃ)",child:"គណនាតាមទម្ងន់ (mg/kg) ដោយគ្រូពេទ្យ ព្រោះកម្រិតប្រែប្រួលតាមជំងឺ",when:"ជាមួយ ឬឥតបាយ (ជាមួយបាយបើក្រពះឈឺ)",warn:"អាឡែស៊ីពេនីស៊ីលីន ហាមប្រើ។ ត្រូវបញ្ចប់ថ្នាំតាមកំណត់ ទោះអាការល្អឡើងវិញក៏ដោយ"},
+      {en:"Cetirizine",km:"សេទីរីហ្សីន",brands:"Zyrtec",cls:"ថ្នាំប្រឆាំងអាឡែស៊ី",use:"ប្រមាត់ លិចច្រមុះ រមាស់ កន្ទួល",adult:"10 mg ម្ដងក្នុងមួយថ្ងៃ",child:"2–5 ឆ្នាំ: 2.5 mg ម្ដងក្នុងមួយថ្ងៃ។ 6–12 ឆ្នាំ: 5 mg ម្ដងក្នុងមួយថ្ងៃ។ ក្រោម 2 ឆ្នាំ តាមគ្រូ",when:"ពេលល្ងាច ឬយប់",warn:"ធ្វើឱ្យងងុយដេក ហាមបើកបរ។ ខ្សោយតម្រងនោម ត្រូវកាត់កម្រិតតាមគ្រូ"},
+      {en:"Omeprazole",km:"អូមេប្រាហ្សូល",brands:"Losec Prilosec",cls:"ថ្នាំកាត់អាស៊ីតក្រពះ",use:"ឈឺក្រពះ អាស៊ីតច្រើន ដំបៅក្រពះ",adult:"20 mg ម្ដងក្នុងមួយថ្ងៃ",child:"តាមការកំណត់របស់គ្រូពេទ្យ",when:"មុនអាហារព្រឹក 30 នាទី",warn:"ប្រើយូរ ត្រូវតាមគ្រូ។ ក្អួតឈាម លាមកខ្មៅ ឬលឿងភ្នែក ត្រូវទៅពេទ្យភ្លាម"},
+      {en:"Metformin",km:"មេតហ្វមីន",brands:"Glucophage",cls:"ថ្នាំទឹកនោមផ្អែម",use:"ទឹកនោមផ្អែមប្រភេទទី 2",adult:"500 mg ម្ដង ឬ 2 ដងក្នុងមួយថ្ងៃ ចាប់ផ្ដើម ហើយកើនឡើងតាមគ្រូ។ អតិបរមាជាទូទៅ 2000 mg ក្នុងមួយថ្ងៃ",child:"តាមការកំណត់របស់គ្រូពេទ្យ",when:"ក្រោយបាយ",warn:"ហាមប្រើ ឬប្រុងប្រយ័ត្នពេលខ្សោយតម្រងនោម ឬថ្លើម ផឹកស្រា ខ្សោះជាតិទឹក ឬមានជំងឺធ្ងន់"},
+      {en:"Amlodipine",km:"អាមឡូឌីភីន",brands:"Norvasc",cls:"ថ្នាំសម្ពាធឈាមខ្ពស់",use:"សម្ពាធឈាមខ្ពស់",adult:"5 mg ម្ដងក្នុងមួយថ្ងៃ។ អតិបរមា 10 mg ក្នុងមួយថ្ងៃ",child:"តាមការកំណត់របស់គ្រូពេទ្យ",when:"ម្ដងក្នុងមួយថ្ងៃ ម៉ោងដដែលរាល់ថ្ងៃ",warn:"ហើមជើង ឈឺក្បាល ត្រូវពិនិត្យជាមួយគ្រូ។ កុំផ្លាស់ប្ដូរកម្រិតដោយខ្លួនឯង"},
+      {en:"Salbutamol",km:"សាល់ប៊ុតាម៉ុល",brands:"Ventolin",cls:"ថ្នាំស្រូបដង្ហើម (ហឺត)",use:"ហឺត ដកដង្ហើមខ្លី (ព្យាបាលបន្ទាន់)",adult:"100 mcg (1 ដង) 1–2 ដងពេលមានរោគសញ្ញា",child:"100 mcg 1–2 ដងពេលមានរោគសញ្ញា (ប្រើជាមួយ spacer)",when:"ពេលមានរោគសញ្ញា",warn:"ប្រើញឹកញាប់ជាងធម្មតា ឬដកដង្ហើមមិនស្រួល ត្រូវទៅពេទ្យភ្លាម។ ញ័រដៃ ឬបេះដូងលោតលឿន"},
+      {en:"ORS",km:"ទឹកអំបិលស្ករ (ORS)",brands:"អូអារ៉ឺស",cls:"ថ្នាំជំនួសជាតិទឹក",use:"រាគ ក្អួត ខ្សោះជាតិទឹក",adult:"ផឹកបន្តិចម្ដងៗ ញឹកញាប់ បន្ទាប់ពីរាគ ឬក្អួតគ្រប់ដង តាមការណែនាំលើកញ្ចប់",child:"ដូចគ្នានឹងពេញវ័យ ផឹកបន្តិចម្ដងៗ ញឹកញាប់ តាមទម្ងន់",when:"ផឹកបន្តិចម្ដងៗ ពេញមួយថ្ងៃ",warn:"ត្រូវផ្សំឱ្យត្រឹមត្រូវតាមកញ្ចប់ កុំផ្សំខ្លាំង ឬស្រាលពេក។ ក្អួតមិនឈប់ ភ្នែកលង់ ឬមិនបត់នោមច្រើនម៉ោង ត្រូវទៅពេទ្យភ្លាម"},
+      {en:"Zinc",km:"ស័ង្កសី (Zinc)",brands:"Zinc",cls:"ជាតិរ៉ែ សម្រាប់រាគកុមារ",use:"រាគកុមារ (ប្រើជាមួយ ORS)",adult:"មិនចាំបាច់សម្រាប់ពេញវ័យ តាមគ្រូ",child:"អាយុក្រោម 6 ខែ: 10 mg ក្នុងមួយថ្ងៃ។ អាយុ 6 ខែឡើង: 20 mg ក្នុងមួយថ្ងៃ។ រយៈពេល 10–14 ថ្ងៃ",when:"ម្ដងក្នុងមួយថ្ងៃ",warn:"ប្រើជាមួយ ORS។ បើរាគមិនធូរ ឬមានឈាមក្នុងលាមក ត្រូវទៅពេទ្យ"},
+      {en:"Mebendazole",km:"មេបេនដាហ្សូល",brands:"Vermox",cls:"ថ្នាំដេញដង្កូវពោះវៀន",use:"ដង្កូវពោះវៀន",adult:"500 mg ម្ដងតែមួយ",child:"អាយុ 2 ឆ្នាំឡើង: 500 mg ម្ដងតែមួយ។ ក្រោម 2 ឆ្នាំ តាមគ្រូ",when:"ពេលណាក៏បាន ជាមួយ ឬឥតអាហារ",warn:"ស្ត្រីមានផ្ទៃពោះ (ត្រីមាសទី 1) ហាមប្រើ។ អាចឆ្លងវិញបាន ត្រូវប្រើម្ដងទៀតតាមការណែនាំគ្រូ។ លាងដៃឱ្យស្អាត"}
+    ];
     var fab=document.getElementById("aiFab"),panel=document.getElementById("aiPanel");
     var logEl=document.getElementById("aiLog"),form=document.getElementById("aiForm"),inp=document.getElementById("aiIn");
     if(!fab||!panel)return;
-    var FN=SUPA_URL+"/functions/v1/drug-ai";
     fab.onclick=function(){panel.hidden=!panel.hidden;if(!panel.hidden)inp.focus();};
     document.getElementById("aiClose").onclick=function(){panel.hidden=true;};
+    function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
     function add(role,text){
       var d=document.createElement("div");d.className="ai-msg "+role;d.textContent=text;
       logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight;return d;
     }
-    form.onsubmit=async function(e){
+    function card(d){
+      var el=document.createElement("div");el.className="ai-msg bot";
+      el.innerHTML="<b>"+esc(d.km)+" ("+esc(d.en)+")</b>"+
+        "<span class=\"k\">ប្រភេទ៖</span> "+esc(d.cls)+"<br>"+
+        "<span class=\"k\">ប្រើសម្រាប់៖</span> "+esc(d.use)+"<br>"+
+        "<span class=\"k\">ពេញវ័យ៖</span> "+esc(d.adult)+"<br>"+
+        "<span class=\"k\">កុមារ៖</span> "+esc(d.child)+"<br>"+
+        "<span class=\"k\">ពេលប្រើ៖</span> "+esc(d.when)+"<br>"+
+        "<span class=\"k\">ប្រុងប្រយ័ត្ន៖</span> "+esc(d.warn);
+      return el;
+    }
+    function find(q){
+      q=q.toLowerCase();
+      return DRUGS.filter(function(d){
+        return (d.en+" "+d.km+" "+d.brands+" "+d.cls+" "+d.use).toLowerCase().indexOf(q)>-1;
+      }).slice(0,6);
+    }
+    form.onsubmit=function(e){
       e.preventDefault();
       var q=inp.value.trim();if(!q)return;
       inp.value="";add("me",q);
-      var wait=add("bot","កំពុងគិត...");
-      try{
-        var r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPA_KEY,"Authorization":"Bearer "+SUPA_KEY},body:JSON.stringify({question:q})});
-        var d=await r.json();
-        wait.textContent=d.answer||("មិនអាចឆ្លើយបាន ("+(d.error||r.status)+")");
-      }catch(err){
-        wait.textContent="ភ្ជាប់ AI មិនបាន — សូមពិនិត្យ internet";
+      var hits=find(q);
+      if(hits.length){
+        hits.forEach(function(d){logEl.appendChild(card(d));});
+      }else{
+        add("bot","រកមិនឃើញ \""+q+"\" ក្នុងបញ្ជីទេ។\nបញ្ជីថ្នាំដែលមាន៖ "+DRUGS.map(function(d){return d.en;}).join(", "));
       }
       logEl.scrollTop=logEl.scrollHeight;
     };
