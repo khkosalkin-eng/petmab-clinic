@@ -1007,7 +1007,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
   function sexKh(s){return s==="M"?"ប្រុស":s==="F"?"ស្រី":"—";}
   function num(v){v=parseFloat(v);return isNaN(v)?null:v;}
   function toast(msg,err){var t=document.getElementById("toast");t.textContent=msg;
-    t.className="toast show"+(err?" err":"");clearTimeout(t._t);t._t=setTimeout(function(){t.className="toast";},2600);}
+    t.className="toast show"+(err?" err":"");sfx(err?"err":"ok");clearTimeout(t._t);t._t=setTimeout(function(){t.className="toast";},2600);}
 
   /* ---------- WHO vital-sign evaluation (adult reference) ---------- */
   function flagBP(sys,dia){
@@ -1050,6 +1050,33 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     hb.onclick=goHome;
     document.body.appendChild(hb);
   }
+  /* click sounds: short tones made in the browser (no audio files); on/off is remembered on this device */
+  var _ac=null;
+  function sfxOn(){try{return localStorage.getItem("sfx")!=="off";}catch(e){return true;}}
+  function sfx(kind){
+    if(!sfxOn())return;
+    try{
+      _ac=_ac||new (window.AudioContext||window.webkitAudioContext)();
+      if(_ac.state==="suspended")_ac.resume();
+      var t0=_ac.currentTime;
+      var seq=kind==="ok"?[[660,0],[880,.09],[1175,.18]]:kind==="err"?[[220,0],[165,.1]]:kind==="tap"?[[520,0]]:[[780,0]];
+      seq.forEach(function(n){
+        var o=_ac.createOscillator(),g=_ac.createGain();
+        o.type=kind==="err"?"sawtooth":"sine";o.frequency.value=n[0];
+        var st=t0+n[1],dur=kind==="ok"?.16:.07;
+        g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(kind==="err"?.05:.08,st+.01);
+        g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
+        o.connect(g);g.connect(_ac.destination);o.start(st);o.stop(st+dur+.02);
+      });
+    }catch(e){}
+  }
+  /* every press anywhere makes a sound: buttons "click", list items and everything else a softer "tap" */
+  document.addEventListener("pointerdown",function(e){
+    var el=e.target&&e.target.closest?e.target.closest("button,.btn,.ai-fab,#homeFab,label.btn,select,a"):null;
+    if(el&&el.disabled)return;
+    sfx(el?"click":"tap");
+  },true);
+  document.addEventListener("change",function(e){if(e.target&&e.target.id==="sfxOpt"){try{localStorage.setItem("sfx",e.target.value);}catch(x){}if(e.target.value==="on")sfx("ok");}});
   /* animation style choice (remembered on this device) */
   function getVtStyle(){try{return localStorage.getItem("vtstyle")||"slide";}catch(e){return "slide";}}
   function setVtStyle(v){try{localStorage.setItem("vtstyle",v);}catch(e){}document.documentElement.setAttribute("data-vtstyle",v);}
@@ -1801,6 +1828,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
         return '<div class="field"><label>ឈ្មោះគ្លីនិក</label>'+
           '<input id="s_name" value="'+esc(db.clinicName||"")+'" placeholder="ឈ្មោះគ្លីនិករបស់អ្នក"></div>'+
           '<div class="ref-note">☁️ ទិន្នន័យរក្សាទុកក្នុង <b>Cloud (Supabase)</b> — ចែករំលែកគ្រប់ឧបករណ៍ដែលបើកតំណ/ឯកសារនេះ លេខរៀងតែមួយ។ ត្រូវការ internet។</div>'+
+          '<div class="field" style="margin-top:1rem"><label>សំឡេងពេលចុច (ឧបករណ៍នេះ)</label><select id="sfxOpt"><option value="on"'+(sfxOn()?' selected':'')+'>បើក</option><option value="off"'+(sfxOn()?'':' selected')+'>បិទ</option></select></div>'+
           '<div class="field" style="margin-top:1rem"><label>Animation ពេលប្ដូរអេក្រង់ (ឧបករណ៍នេះ)</label>'+
             '<select id="animStyle">'+[["slide","អូសចូល (ស្តង់ដារ)"],["fade","រលាយចូល"],["zoom","ពង្រីកចូល"],["rise","ឡើងលើ"],["none","គ្មាន animation"]].map(function(o){return '<option value="'+o[0]+'"'+(getVtStyle()===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>'+
           '<div style="margin-top:1rem;color:var(--muted);font-size:.8rem">អ្នកជំងឺសរុបៈ <b>'+db.patients.length+'</b> នាក់</div>'+
