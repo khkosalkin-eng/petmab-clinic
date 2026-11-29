@@ -526,7 +526,6 @@
   .ib-sep{width:4px;height:4px;border-radius:50%;background:var(--faint)}
   .ib-wx{white-space:nowrap}
   @media(min-width:860px){.app{height:calc(100% - 31px);min-height:0}}
-  #arrowRing{position:fixed;left:0;top:0;pointer-events:none;z-index:199}
 </style>
 </head>
 <body>
@@ -1905,61 +1904,6 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     tickClock();setInterval(tickClock,15000);
     loadWeather();setInterval(loadWeather,30*60*1000);
   }
-  /* snakes of arrows chasing each other across the whole screen (decorative, no game logic) */
-  (function snakeChase(){
-    var cv=document.createElement("canvas");
-    cv.id="arrowRing";cv.setAttribute("aria-hidden","true");
-    document.body.appendChild(cv);
-    var ctx=cv.getContext("2d");
-    var W=0,H=0,dpr=1,t0=performance.now();
-    var SNAKES=[{lag:0},{lag:1.4},{lag:2.8}];
-    var SEG=60, DT=0.012;
-    var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function resize(){
-      dpr=window.devicePixelRatio||1;W=window.innerWidth;H=window.innerHeight;
-      cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-      cv.style.width=W+"px";cv.style.height=H+"px";
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-    }
-    // the head's path: a loop that sweeps the whole screen
-    function at(tau){
-      var m=40;
-      return {x:W/2+(W/2-m)*Math.sin(0.5*tau), y:H/2+(H/2-m)*Math.sin(0.8*tau+0.7)};
-    }
-    function drawSnake(t,lag){
-      var pts=[];
-      for(var k=0;k<=SEG;k++){pts.push(at(t-lag-k*DT));}
-      ctx.lineCap="round";ctx.lineJoin="round";
-      // body: a line that tapers from head to tail
-      for(var i=SEG-1;i>=0;i--){
-        var p=pts[i+1],q=pts[i],f=1-i/SEG;
-        ctx.strokeStyle="rgba(214,69,69,"+(0.15+0.6*f).toFixed(3)+")";
-        ctx.lineWidth=1.5+5*f;
-        ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
-      }
-      // arrows along the body, biggest at the head
-      for(var j=0;j<SEG;j+=7){
-        var h=pts[j],n=pts[j+1];
-        var ang=Math.atan2(h.y-n.y,h.x-n.x);
-        var size=j===0?13:(6+5*(1-j/SEG));
-        ctx.save();ctx.translate(h.x,h.y);ctx.rotate(ang);
-        ctx.fillStyle="rgba(214,69,69,"+(0.35+0.6*(1-j/SEG)).toFixed(3)+")";
-        ctx.beginPath();
-        ctx.moveTo(size*0.6,0);ctx.lineTo(-size*0.5,-size*0.55);
-        ctx.lineTo(-size*0.2,0);ctx.lineTo(-size*0.5,size*0.55);
-        ctx.closePath();ctx.fill();ctx.restore();
-      }
-    }
-    function frame(now){
-      var t=(now-t0)/1000;
-      ctx.clearRect(0,0,W,H);
-      for(var i=0;i<SNAKES.length;i++){drawSnake(t,SNAKES[i].lag);}
-    }
-    function loop(now){frame(now);requestAnimationFrame(loop);}
-    resize();
-    window.addEventListener("resize",resize);
-    if(calm){frame(t0+2000);}else{requestAnimationFrame(loop);}
-  })();
   startInfoBar();
   boot();
 })();
