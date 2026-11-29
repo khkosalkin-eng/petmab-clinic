@@ -2071,7 +2071,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       {en:"Tranexamic Acid",km:"ត្រាណិចសាមិច អាស៊ីត",cls:S10,use:"ថ្នាំឃាត់ឈាម សម្រាប់ព្យាបាលការធ្លាក់ឈាមរដូវច្រើនខុសធម្មតា ឬហូរឈាមផ្សេងៗ",dose:"500 mg (1 គ្រាប់)",how:"2 ទៅ 3 ដងក្នុងមួយថ្ងៃ (តាមវេជ្ជបញ្ជា)",warn:"ប្រុងប្រយ័ត្នអ្នកមានទំនោរកកឈាម ឬប្រវត្តិជំងឺកកឈាម"},
       {en:"Tamsulosin",km:"តាំស៊ុយឡូស៊ីន",cls:S10,use:"ជួយសម្រួលដល់ការនោមសម្រាប់បុរសដែលមានជំងឺរីកក្រពេញប្រូស្តាត (BPH)",dose:"0.4 mg (1 គ្រាប់)",how:"1 ដងក្នុងមួយថ្ងៃ (ក្រោយអាហារពេលព្រឹក 30 នាទី លេបទាំងមូល)",warn:"វិលមុខពេលក្រោកឈរ ត្រូវប្រុងប្រយ័ត្ន"}
     ];
-    var fab=document.getElementById("aiFab"),panel=document.getElementById("aiPanel");
+        var fab=document.getElementById("aiFab"),panel=document.getElementById("aiPanel");
     var logEl=document.getElementById("aiLog"),form=document.getElementById("aiForm"),inp=document.getElementById("aiIn"),sugEl=document.getElementById("aiSug");
     if(!fab||!panel)return;
     fab.onclick=function(){panel.hidden=!panel.hidden;if(!panel.hidden)inp.focus();};
@@ -2113,14 +2113,18 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       }
       return prev[n];
     }
-    // exact text matches first, then names that sound alike (misspelt or differently spelt)
+    // 1) names that START with the typed letters (type "pa" -> every name beginning with PA)
+    // 2) names where a word or any text contains the letters
+    // 3) names that sound alike (misspelt or differently spelt)
     function search(q){
       var qq=q.toLowerCase().trim();
       if(!qq)return [];
-      var qs=skel(qq),exact=[],fuzzy=[];
+      var qs=skel(qq),starts=[],inside=[],fuzzy=[];
       DRUGS.forEach(function(d){
+        var en=d.en.toLowerCase(),km=d.km.toLowerCase(),br=" "+(d.brands||"").toLowerCase();
+        if(en.indexOf(qq)===0||km.indexOf(qq)===0||br.indexOf(" "+qq)>-1){starts.push(d);return;}
         var hay=(d.en+" "+d.km+" "+(d.brands||"")+" "+d.cls+" "+d.use).toLowerCase();
-        if(hay.indexOf(qq)>-1){exact.push(d);return;}
+        if(hay.indexOf(qq)>-1){inside.push(d);return;}
         if(qs.length<3)return;
         var best=99;
         (d.en+" "+(d.brands||"")).split(/[\s\/+,()]+/).forEach(function(w){
@@ -2131,18 +2135,27 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
         });
         if(best<=Math.max(1,Math.floor(qs.length/3)))fuzzy.push({d:d,dist:best});
       });
+      starts.sort(function(a,b){return a.en.localeCompare(b.en);});
       fuzzy.sort(function(a,b){return a.dist-b.dist;});
-      return exact.concat(fuzzy.map(function(x){return x.d;}));
+      return starts.concat(inside,fuzzy.map(function(x){return x.d;}));
+    }
+    function startsWith(d,q){
+      var qq=q.toLowerCase().trim();
+      return d.en.toLowerCase().indexOf(qq)===0||d.km.toLowerCase().indexOf(qq)===0||(" "+(d.brands||"").toLowerCase()).indexOf(" "+qq)>-1;
     }
     function pick(d){
       inp.value="";sugEl.hidden=true;sugEl.innerHTML="";
       add("me",d.en);
       logEl.appendChild(card(d));logEl.scrollTop=logEl.scrollHeight;
     }
-    // suggestions while typing: tap one to see its details
+    // suggestions while typing: tap one to see its details (scrolls when there are many)
     function showSug(q){
       sugEl.innerHTML="";
-      var hits=search(q).slice(0,6);
+      var hits=search(q);
+      // when some names START with the letters typed, list only those ("pa" -> PA names)
+      var st=hits.filter(function(d){return startsWith(d,q);});
+      if(st.length)hits=st;
+      hits=hits.slice(0,30);
       if(!q.trim()||!hits.length){sugEl.hidden=true;return;}
       hits.forEach(function(d){
         var b=document.createElement("button");b.type="button";b.className="ai-sug-item";
