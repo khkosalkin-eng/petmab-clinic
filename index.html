@@ -547,6 +547,10 @@
   .ai-msg .k{color:var(--muted);font-weight:600}
   .ai-msg b{display:block;margin-bottom:.25rem;font-size:.9rem}
   @media(max-width:859px){.ai-fab span{display:none}.ai-fab{padding:0;width:46px;justify-content:center}}
+  .ai-sug{display:flex;flex-direction:column;gap:.3rem;padding:.45rem .55rem;border-top:1px solid var(--border);background:var(--surface);max-height:160px;overflow-y:auto}
+  .ai-sug[hidden]{display:none}
+  .ai-sug-item{display:block;width:100%;text-align:left;padding:.4rem .55rem;border:1px solid var(--border);background:var(--surface-2);border-radius:8px;color:var(--fg);font-family:var(--kh);font-size:.82rem;cursor:pointer}
+  .ai-sug-item:hover,.ai-sug-item:focus-visible{border-color:var(--accent);outline:none}
 </style>
 </head>
 <body>
@@ -593,6 +597,7 @@
 <section class="ai-panel" id="aiPanel" hidden aria-label="ព័ត៌មានថ្នាំ">
   <header class="ai-h"><b>ព័ត៌មានថ្នាំ</b><button class="ai-x" id="aiClose" type="button" aria-label="បិទ">✕</button></header>
   <div class="ai-log" id="aiLog"><div class="ai-note">បញ្ជីថ្នាំ 120 មុខ។ វាយឈ្មោះថ្នាំ ឬប្រភេទ (ឧ. ថ្នាំគ្រុន ឬ រាគ)។ កម្រិតដែលបង្ហាញជាស្តង់ដារពេញវ័យ ការប្រើជាក់ស្តែងអាស្រ័យលើអាយុ ទម្ងន់ និងវេជ្ជបញ្ជា។ ព័ត៌មាននេះសម្រាប់ជាការយោង ត្រូវពិនិត្យជាមួយគ្រូពេទ្យ ឬឱសថការីមុនប្រើ។</div></div>
+  <div class="ai-sug" id="aiSug" hidden></div>
   <form class="ai-form" id="aiForm" autocomplete="off">
     <input id="aiIn" maxlength="60" placeholder="ឧ. Paracetamol ឬ ថ្នាំគ្រុន">
     <button class="btn btn-primary" type="submit">ស្វែងរក</button>
@@ -2067,7 +2072,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       {en:"Tamsulosin",km:"តាំស៊ុយឡូស៊ីន",cls:S10,use:"ជួយសម្រួលដល់ការនោមសម្រាប់បុរសដែលមានជំងឺរីកក្រពេញប្រូស្តាត (BPH)",dose:"0.4 mg (1 គ្រាប់)",how:"1 ដងក្នុងមួយថ្ងៃ (ក្រោយអាហារពេលព្រឹក 30 នាទី លេបទាំងមូល)",warn:"វិលមុខពេលក្រោកឈរ ត្រូវប្រុងប្រយ័ត្ន"}
     ];
     var fab=document.getElementById("aiFab"),panel=document.getElementById("aiPanel");
-    var logEl=document.getElementById("aiLog"),form=document.getElementById("aiForm"),inp=document.getElementById("aiIn");
+    var logEl=document.getElementById("aiLog"),form=document.getElementById("aiForm"),inp=document.getElementById("aiIn"),sugEl=document.getElementById("aiSug");
     if(!fab||!panel)return;
     fab.onclick=function(){panel.hidden=!panel.hidden;if(!panel.hidden)inp.focus();};
     document.getElementById("aiClose").onclick=function(){panel.hidden=true;};
@@ -2087,17 +2092,74 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
         "<span class=\"k\">ប្រុងប្រយ័ត្ន៖</span> "+esc(d.warn||"ប្រើតាមវេជ្ជបញ្ជា");
       return el;
     }
-    function find(q){
-      q=q.toLowerCase();
-      return DRUGS.filter(function(d){
-        return (d.en+" "+d.km+" "+(d.brands||"")+" "+d.cls+" "+d.use).toLowerCase().indexOf(q)>-1;
-      });
+    // sound-alike key: Latin letters only, common English spelling sounds merged, vowels dropped
+    function skel(s){
+      s=String(s).toLowerCase().replace(/[^a-zក-៿]/g,"");
+      s=s.replace(/ph/g,"f").replace(/ck/g,"k").replace(/x/g,"ks").replace(/q/g,"k").replace(/z/g,"s")
+         .replace(/c(?=[eiy])/g,"s").replace(/c/g,"k").replace(/y/g,"i");
+      s=s.replace(/[aeiouh]/g,"");
+      return s.replace(/(.)\1+/g,"$1");
     }
+    // edit distance between two short strings
+    function lev(a,b){
+      var m=a.length,n=b.length,prev=[],cur=[],i,j;
+      for(j=0;j<=n;j++)prev[j]=j;
+      for(i=1;i<=m;i++){
+        cur[0]=i;
+        for(j=1;j<=n;j++){
+          cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));
+        }
+        prev=cur.slice();
+      }
+      return prev[n];
+    }
+    // exact text matches first, then names that sound alike (misspelt or differently spelt)
+    function search(q){
+      var qq=q.toLowerCase().trim();
+      if(!qq)return [];
+      var qs=skel(qq),exact=[],fuzzy=[];
+      DRUGS.forEach(function(d){
+        var hay=(d.en+" "+d.km+" "+(d.brands||"")+" "+d.cls+" "+d.use).toLowerCase();
+        if(hay.indexOf(qq)>-1){exact.push(d);return;}
+        if(qs.length<3)return;
+        var best=99;
+        (d.en+" "+(d.brands||"")).split(/[\s\/+,()]+/).forEach(function(w){
+          var k=skel(w);
+          if(!k)return;
+          var dist=lev(qs,k);
+          if(dist<best)best=dist;
+        });
+        if(best<=Math.max(1,Math.floor(qs.length/3)))fuzzy.push({d:d,dist:best});
+      });
+      fuzzy.sort(function(a,b){return a.dist-b.dist;});
+      return exact.concat(fuzzy.map(function(x){return x.d;}));
+    }
+    function pick(d){
+      inp.value="";sugEl.hidden=true;sugEl.innerHTML="";
+      add("me",d.en);
+      logEl.appendChild(card(d));logEl.scrollTop=logEl.scrollHeight;
+    }
+    // suggestions while typing: tap one to see its details
+    function showSug(q){
+      sugEl.innerHTML="";
+      var hits=search(q).slice(0,6);
+      if(!q.trim()||!hits.length){sugEl.hidden=true;return;}
+      hits.forEach(function(d){
+        var b=document.createElement("button");b.type="button";b.className="ai-sug-item";
+        b.textContent=d.en+"  ·  "+d.km;
+        b.onclick=function(){pick(d);};
+        sugEl.appendChild(b);
+      });
+      sugEl.hidden=false;
+    }
+    inp.addEventListener("input",function(){showSug(inp.value);});
+    inp.addEventListener("keydown",function(e){if(e.key==="Escape")sugEl.hidden=true;});
     form.onsubmit=function(e){
       e.preventDefault();
       var q=inp.value.trim();if(!q)return;
-      inp.value="";add("me",q);
-      var hits=find(q);
+      inp.value="";sugEl.hidden=true;sugEl.innerHTML="";
+      add("me",q);
+      var hits=search(q);
       if(hits.length){
         hits.slice(0,8).forEach(function(d){logEl.appendChild(card(d));});
         if(hits.length>8)add("bot","មានលទ្ធផល "+hits.length+" មុខ បង្ហាញ 8 ដំបូង។ សូមវាយឈ្មោះឱ្យច្បាស់ជាង");
