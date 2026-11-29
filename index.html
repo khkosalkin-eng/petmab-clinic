@@ -526,6 +526,8 @@
   .ib-sep{width:4px;height:4px;border-radius:50%;background:var(--faint)}
   .ib-wx{white-space:nowrap}
   @media(min-width:860px){.app{height:calc(100% - 31px);min-height:0}}
+  /* narrow red frame around the whole screen (never blocks clicks) */
+  body::after{content:"";position:fixed;inset:0;border:3px solid #d32f2f;pointer-events:none;z-index:200}
 </style>
 </head>
 <body>
