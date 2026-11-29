@@ -1032,25 +1032,52 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     t.className="toast show"+(err?" err":"");sfx(err?"err":"ok");clearTimeout(t._t);t._t=setTimeout(function(){t.className="toast";},2600);}
 
   /* ---------- WHO vital-sign evaluation (adult reference) ---------- */
+  /* Red (crit) only for clear danger; amber (warn) for out of range. WHO sources: hypertension from 140/90 (WHO hypertension guideline and fact sheet),
+     fast breathing in children by age (WHO IMCI: 50/min under 12 months, 40/min 1-5 years), fever 37.5 C (IMCI), hypoxaemia SpO2 under 90 %,
+     BMI classes (WHO: under 18.5, 25, 30; very thin under 16, very obese 40 and over). Children under 18 get no blood pressure or BMI flag. */
+  function curAge(){try{var p=patientById(selId);return p?num(p.age):null;}catch(e){return null;}}
   function flagBP(sys,dia){
     if(sys==null&&dia==null)return null;
+    var a=curAge();if(a!=null&&a<18)return null;
     if((sys!=null&&sys>=180)||(dia!=null&&dia>=120))return["crit","វិបត្តិ"];
-    if((sys!=null&&sys<90)||(dia!=null&&dia<60))return["crit","ឈាមទាប"];
+    if(sys!=null&&sys<80)return["crit","ឈាមទាបខ្លាំង"];
     if((sys!=null&&sys>=140)||(dia!=null&&dia>=90))return["warn","ឈាមខ្ពស់"];
-    if((sys!=null&&sys>=130)||(dia!=null&&dia>=80))return["warn","ខ្ពស់បន្តិច"];
-    if((sys!=null&&sys>=120))return["warn","ឡើងខ្ពស់"];
+    if((sys!=null&&sys<90)||(dia!=null&&dia<60))return["warn","ឈាមទាប"];
     return["ok","ធម្មតា"];
   }
-  function flagPulse(v){if(v==null)return null;if(v<40||v>130)return["crit","មិនធម្មតា"];
+  function flagPulse(v){if(v==null)return null;var a=curAge();if(a!=null&&a<12)return null;
+    if(v<40||v>130)return["crit","មិនធម្មតា"];
     if(v<60)return["warn","យឺត"];if(v>100)return["warn","លឿន"];return["ok","ធម្មតា"];}
-  function flagTemp(v){if(v==null)return null;if(v>=39||v<35)return["crit","ខ្លាំង"];
+  function flagTemp(v){if(v==null)return null;if(v>=40||v<35)return["crit","ខ្លាំង"];
     if(v>=37.5)return["warn","គ្រុនក្ដៅ"];if(v<36)return["warn","ត្រជាក់"];return["ok","ធម្មតា"];}
-  function flagRR(v){if(v==null)return null;if(v<8||v>30)return["crit","មិនធម្មតា"];
+  function flagRR(v){if(v==null)return null;var a=curAge();
+    if(a!=null&&a<5){return v>=(a<1?50:40)?["warn","ដង្ហើមលឿន"]:["ok","ធម្មតា"];}
+    if(a!=null&&a<12){return v>30?["warn","លឿន"]:["ok","ធម្មតា"];}
+    if(v<8||v>30)return["crit","មិនធម្មតា"];
     if(v>20)return["warn","លឿន"];if(v<12)return["warn","យឺត"];return["ok","ធម្មតា"];}
   function flagSpo2(v){if(v==null)return null;if(v<90)return["crit","ទាបខ្លាំង"];
-    if(v<95)return["warn","ទាប"];return["ok","ធម្មតា"];}
-  function flagBMI(v){if(v==null)return null;if(v<16||v>=35)return["crit",v<16?"ស្គមខ្លាំង":"ធាត់ខ្លាំង"];
+    if(v<94)return["warn","ទាប"];return["ok","ធម្មតា"];}
+  function flagBMI(v){if(v==null)return null;var a=curAge();if(a!=null&&a<19)return null;
+    if(v<16||v>=40)return["crit",v<16?"ស្គមខ្លាំង":"ធាត់ខ្លាំង"];
     if(v<18.5)return["warn","ស្គម"];if(v>=30)return["warn","ធាត់"];if(v>=25)return["warn","លើសទម្ងន់"];return["ok","ធម្មតា"];}
+  /* blood sugar (WHO diabetes criteria, mmol/L): fasting normal under 6.1, impaired 6.1-6.9, diabetes 7.0 and over;
+     2 h after a meal normal under 7.8, impaired 7.8-11.0, diabetes 11.1 and over. Low under 3.9 and very high 16.7 and over are clinic convention. */
+  function gluUnit(v){v=num(v);return v!=null&&v>=30?"mg/dL":"mmol/L";}
+  function flagGlu(v,t){
+    if(v==null)return null;
+    var m=v>=30?v/18:v;
+    if(m<3.0)return["crit","ស្ករទាបខ្លាំង"];
+    if(m>=16.7)return["crit","ស្ករខ្ពស់ខ្លាំង"];
+    if(m<3.9)return["warn","ស្ករទាប"];
+    if(t==="ក្រោយបាយ"){if(m>=11.1)return["warn","ស្ករខ្ពស់ (ទឹកនោមផ្អែម?)"];if(m>=7.8)return["warn","ស្ករឡើងខ្ពស់"];return["ok","ធម្មតា"];}
+    if(t==="ចៃដន្យ"){if(m>=11.1)return["warn","ស្ករខ្ពស់ (ទឹកនោមផ្អែម?)"];return["ok","ធម្មតា"];}
+    /* fasting, in three stages (mg/dL): 80-99 very good, 100-125 getting high (pre-diabetes), 126 and over diabetes */
+    var mg=Math.round(m*18);
+    if(mg>=126)return["warn","ទឹកនោមផ្អែម (លើសជាតិស្ករ)"];
+    if(mg>=100)return["warn","ត្រៀមលើសជាតិស្ករ"];
+    if(mg>=80)return["ok","ល្អណាស់"];
+    return["ok","ធម្មតា (ទាបបន្តិច)"];
+  }
   function calcBMI(w,h){w=num(w);h=num(h);if(w==null||h==null||h<=0)return null;
     var m=h/100;return Math.round(w/(m*m)*10)/10;}
 
@@ -1244,7 +1271,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       vitTile("SpO₂",vt.spo2,"%",flagSpo2(num(vt.spo2)))+
       vitTile("ទម្ងន់",vt.weight,"kg",null)+
       vitTile("កម្ពស់",vt.height,"cm",null)+
-      vitTile("BMI",bmi,"",flagBMI(bmi));
+      vitTile("BMI",bmi,"",flagBMI(bmi))+(vt.glu?vitTile("ស្ករក្នុងឈាម ("+(vt.gluT||"")+")",vt.glu,gluUnit(vt.glu),flagGlu(num(vt.glu),vt.gluT)):"");
     var meds="";
     if(tr.meds&&tr.meds.length){
       meds='<div class="field-block"><div class="fl">ឱសថ</div><ul class="medlist">';
@@ -1315,7 +1342,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     if(vt.spo2)vl.push("SpO₂ "+vt.spo2+"%");
     if(vt.weight)vl.push("ទម្ងន់ "+vt.weight+"kg");
     if(vt.height)vl.push("កម្ពស់ "+vt.height+"cm");
-    var bmi=vt.bmi!=null?vt.bmi:calcBMI(vt.weight,vt.height);if(bmi!=null)vl.push("BMI "+bmi);
+    var bmi=vt.bmi!=null?vt.bmi:calcBMI(vt.weight,vt.height);if(bmi!=null)vl.push("BMI "+bmi);if(vt.glu)vl.push("ស្ករ "+vt.glu+" "+gluUnit(vt.glu)+" ("+(vt.gluT||"")+")");
     if(vl.length)L.push("សញ្ញាជីវិត: "+vl.join(", "));
     if(ex.complaint)L.push("បណ្ដឹង: "+ex.complaint);
     if(ex.history)L.push("ប្រវត្តិ: "+ex.history);
@@ -1343,7 +1370,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     if(vt.spo2)vit.push("SpO₂ "+vt.spo2+"%");
     if(vt.weight)vit.push("ទម្ងន់ "+vt.weight+" kg");
     if(vt.height)vit.push("កម្ពស់ "+vt.height+" cm");
-    if(bmi!=null)vit.push("BMI "+bmi);
+    if(bmi!=null)vit.push("BMI "+bmi);if(vt.glu)vit.push("ស្ករ "+vt.glu+" "+gluUnit(vt.glu)+" ("+(vt.gluT||"")+")");
     var rx="";
     (tr.meds||[]).forEach(function(m){if(!m.name)return;
       rx+='<tr><td>'+esc(m.name)+'</td><td class="c">'+esc(m.morning||"")+'</td><td class="c">'+esc(m.noon||"")+
@@ -1574,6 +1601,9 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
         vfield("height","កម្ពស់",vt.height,"cm","number","0.1",6)+
         '<div class="field" data-g="6"><label>BMI (គណនាស្វ័យប្រវត្តិ)</label>'+
           '<div style="padding:.5rem .1rem"><span class="bmi-out" id="bmiOut">—</span> <span id="bmiFlag"></span></div></div>'+
+        '<div class="field" data-g="7"><label for="v_glu">ជាតិស្ករក្នុងឈាម <span class="flag-badge" id="flag_glu"></span></label>'+
+          '<div class="unit-in"><input id="v_glu" type="number" step="0.1" inputmode="decimal" value="'+esc(vt.glu||"")+'"><span class="u">mmol/L</span></div>'+
+          '<select id="v_glut" style="margin-top:.35rem">'+["មុនបាយ","ក្រោយបាយ","ចៃដន្យ"].map(function(o){return '<option value="'+o+'"'+((vt.gluT||"មុនបាយ")===o?' selected':'')+'>'+(o==="មុនបាយ"?"មុនបាយ (ទទេពោះ)":o==="ក្រោយបាយ"?"ក្រោយបាយ ២ម៉ោង":"ពេលណាក៏បាន")+'</option>';}).join('')+'</select></div>'+
       '</div>'+
       '<div class="ref-note" id="vitalSummary"></div>'+
       '</div>';
@@ -1614,7 +1644,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     setupDxPicker(ex);
 
     // vital signs — progressive reveal, one group at a time
-    var VG=[["sys","dia"],["temp"],["pulse"],["rr"],["spo2"],["weight"],["height"]];
+    var VG=[["sys","dia"],["temp"],["pulse"],["rr"],["spo2"],["weight"],["height"],["glu"]];
     function gVal(id){var e=document.getElementById("v_"+id);return e?e.value.trim():"";}
     function groupHasValue(gi){return VG[gi].some(function(id){return gVal(id)!=="";});}
     var revealed=1;
@@ -1631,6 +1661,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     }
     VG.forEach(function(grp){grp.forEach(function(id){
       var inp=document.getElementById("v_"+id);if(inp)inp.addEventListener("input",onVital);});});
+    var _gt=document.getElementById("v_glut");if(_gt)_gt.addEventListener("change",updateVitalFeedback);
     applyReveal();updateVitalFeedback();
   }
   /* generic searchable combobox (used for ICD-10 and drugs) */
@@ -1697,6 +1728,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     var bp=flagBP(sys,dia);setFlag("sys",bp);setFlag("dia",bp);
     setFlag("pulse",flagPulse(pulse));setFlag("temp",flagTemp(temp));
     setFlag("rr",flagRR(rr));setFlag("spo2",flagSpo2(spo2));
+    var glu=num(g("glu")),gluT=(document.getElementById("v_glut")||{}).value;setFlag("glu",flagGlu(glu,gluT));
     var bmi=calcBMI(w,ht);
     document.getElementById("bmiOut").textContent=bmi!=null?bmi:"—";
     var bf=flagBMI(bmi),bfEl=document.getElementById("bmiFlag");
@@ -1704,11 +1736,11 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     // summary of abnormals
     var warn=[];
     [["សម្ពាធឈាម",bp],["ជីពចរ",flagPulse(pulse)],["សីតុណ្ហ",flagTemp(temp)],
-     ["ដង្ហើម",flagRR(rr)],["SpO₂",flagSpo2(spo2)],["BMI",bf]].forEach(function(x){
+     ["ដង្ហើម",flagRR(rr)],["SpO₂",flagSpo2(spo2)],["BMI",bf],["ស្ករក្នុងឈាម",flagGlu(glu,gluT)]].forEach(function(x){
       if(x[1]&&x[1][0]!=="ok")warn.push(x[0]+" — "+x[1][1]);});
     var s=document.getElementById("vitalSummary");
     if(warn.length){s.style.display="block";s.innerHTML="<b>ចំណាំ៖</b> "+warn.map(esc).join(" · ");}
-    else {s.style.display="block";s.innerHTML="ស្តង់ដារ WHO (មនុស្សពេញវ័យ)៖ សម្ពាធ &lt;120/80 · ជីពចរ 60–100 · សីតុណ្ហ 36–37.5°C · ដង្ហើម 12–20 · SpO₂ ≥95%";}
+    else {s.style.display="block";s.innerHTML="យោង WHO (មនុស្សពេញវ័យ; កុមារក្រោម ១៨ ឆ្នាំ មិនវាយតម្លៃសម្ពាធឈាម/BMI)៖ សម្ពាធ &lt;120/80 · ជីពចរ 60–100 · សីតុណ្ហ 36–37.5°C · ដង្ហើម 12–20 · SpO₂ ≥95%";}
   }
   function newMed(){return {name:"",morning:"",noon:"",evening:"",night:"",meal:"ក្រោយបាយ",dur:""};}
   function doseCell(key,label,val){
@@ -1850,7 +1882,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     d.date=g("v_date")||todayISO();
     d.time=g("v_time")||"";
     d.vitals={sys:g("v_sys"),dia:g("v_dia"),pulse:g("v_pulse"),temp:g("v_temp"),
-      rr:g("v_rr"),spo2:g("v_spo2"),weight:g("v_weight"),height:g("v_height")};
+      rr:g("v_rr"),spo2:g("v_spo2"),weight:g("v_weight"),height:g("v_height"),glu:g("v_glu"),gluT:g("v_glut")};
     d.vitals.bmi=calcBMI(d.vitals.weight,d.vitals.height);
     var dxEl=document.getElementById("e_diagnosis");
     d.exam={complaint:g("e_complaint"),diagnosis:g("e_diagnosis"),dxCode:(dxEl&&dxEl.dataset.code)||""};
