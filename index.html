@@ -810,7 +810,8 @@
     {n:"Cinnarizine (ស៊ីណារីហ្ស៊ីន)",f:"គ្រាប់",e:"Cinnarizine  ស៊ីណារីហ្ស៊ីន ផ្សេងៗ បំបាត់អាការៈវិលមុខ ពុលឡាន ពុលយន្តហោះ និងជួយសម្រួលលំហូរឈាមទៅខួរក្បាល"},
     {n:"Dimenhydrinate (ឌីមេនហ៊ីឌ្រីណាត)",f:"គ្រាប់",e:"Dimenhydrinate  ឌីមេនហ៊ីឌ្រីណាត ផ្សេងៗ បង្ការ និងបំបាត់អាការៈពុលឡាន ពុលកប៉ាល់ វិលមុខ និងក្អួត"},
     {n:"Tranexamic Acid (ត្រាណិចសាមិច អាស៊ីត)",f:"គ្រាប់",e:"Tranexamic Acid  ត្រាណិចសាមិច អាស៊ីត ផ្សេងៗ ថ្នាំឃាត់ឈាម សម្រាប់ព្យាបាលការធ្លាក់ឈាមរដូវច្រើនខុសធម្មតា ឬហូរឈាមផ្សេងៗ"},
-    {n:"Tamsulosin (តាំស៊ុយឡូស៊ីន)",f:"គ្រាប់",e:"Tamsulosin  តាំស៊ុយឡូស៊ីន ផ្សេងៗ ជួយសម្រួលដល់ការនោមសម្រាប់បុរសដែលមានជំងឺរីកក្រពេញប្រូស្តាត (BPH)"}
+    {n:"Tamsulosin (តាំស៊ុយឡូស៊ីន)",f:"គ្រាប់",e:"Tamsulosin  តាំស៊ុយឡូស៊ីន ផ្សេងៗ ជួយសម្រួលដល់ការនោមសម្រាប់បុរសដែលមានជំងឺរីកក្រពេញប្រូស្តាត (BPH)"},
+    {n:"Spasfon 80mg",f:"គ្រាប់",e:"spasfon drotaverine ឈឺពោះ ឈឺរមួលពោះ ប្រដាប់ក្រពះ",pre:{morning:"1",noon:"1",evening:"1"}}
   ];
   var MEALS=["មុនបាយ","ក្រោយបាយ","មុនបាយ ៣០នាទី","ពេលឈឺ","មុនគេង"];
 
@@ -1668,7 +1669,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       setupCombo(nameInp,card.querySelector(".med-name-wrap .dx-list"),
         DRUGS,function(x){return x.n;},function(x){return x.f;},
         function(x){return x.n+" "+x.e+" "+(x.f||"");},
-        function(x){draft.treatment.meds[i].name=x.n;toggleDetail();},"ប្រើថ្នាំ");
+        function(x){draft.treatment.meds[i].name=x.n;if(x.pre){for(var k in x.pre)draft.treatment.meds[i][k]=x.pre[k];renderMeds();}else toggleDetail();},"ប្រើថ្នាំ");
       card.querySelector(".rm").onclick=function(){
         draft.treatment.meds.splice(i,1);
         if(!draft.treatment.meds.length)draft.treatment.meds.push(newMed());
