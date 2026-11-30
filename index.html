@@ -522,10 +522,11 @@
   }
   /* top info bar: clock (Phnom Penh time) and weather */
   .infobar{display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap;min-height:31px;padding:.3rem max(16px,env(safe-area-inset-left,0px)) .3rem max(16px,env(safe-area-inset-right,0px));background:var(--sidebar-bg);border-bottom:1px solid var(--border);font-family:var(--kh);font-size:.8rem;color:var(--muted)}
+  .infobar{height:auto;min-height:0;overflow:visible;position:relative;z-index:1;line-height:1.45}
   .ib-clock{color:var(--fg);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
   .ib-sep{width:4px;height:4px;border-radius:50%;background:var(--faint)}
   .ib-wx{white-space:nowrap}
-  .ib-lunar{background:none;border:1px solid transparent;font:inherit;color:inherit;cursor:pointer;padding:.12rem .45rem;border-radius:8px}
+  .ib-lunar{-webkit-appearance:none;appearance:none;display:inline-block;height:auto;line-height:1.45;margin:0;vertical-align:middle;background:none;border:1px solid transparent;font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;padding:.12rem .45rem;border-radius:8px}
   .ib-lunar:hover{background:var(--surface-2);border-color:var(--border)}
   .lc-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem}
   .lc-t{text-align:center;font-family:var(--kh)}.lc-t b{display:block;font-size:1rem}.lc-t small{color:var(--muted);font-size:.78rem}
