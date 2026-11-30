@@ -2373,11 +2373,13 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-close>បិទ</button></div>',
       null);
   }
+  /* time of day in Khmer: ព្រឹក / ថ្ងៃត្រង់ / រសៀល / ល្ងាច / យប់ */
+  function periodKh(h){return h<5?"យប់":h<11?"ព្រឹក":h<13?"ថ្ងៃត្រង់":h<17?"រសៀល":h<18?"ល្ងាច":"យប់";}
   function tickClock(){
     var el=document.getElementById("clockTxt");if(!el)return;
     var p=phnomParts();
     var wd=WX_DAYS[new Date(Date.UTC(+p.year,+p.month-1,+p.day)).getUTCDay()];
-    el.textContent="ថ្ងៃ"+wd+" ទី "+p.day+" ខែ"+KMs[+p.month-1]+" ឆ្នាំ "+p.year+" · ម៉ោង "+p.hour+":"+p.minute;
+    el.textContent="ថ្ងៃ"+wd+" ទី "+p.day+" ខែ"+KMs[+p.month-1]+" ឆ្នាំ "+p.year+" · ម៉ោង "+p.hour+":"+p.minute+" "+periodKh(+p.hour);
     var lu=document.getElementById("lunarTxt");if(lu)lu.textContent=lunarText(p).replace("ថ្ងៃ ","ថ្ងៃ"+wd+" ");
   }
   function wxDesc(c){
