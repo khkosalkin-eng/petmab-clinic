@@ -2881,6 +2881,21 @@ resetForm();
 </script>
 <script>
 /* print the letter shown in the form (used by the clinic dialog's print button) */
+/* print button: save the letter first (same as the issue button), then print the saved letter */
+window.issueAndPrint=function(){
+  var before=db.certificates.length;
+  var btn=document.getElementById("f-issue-btn");
+  btn.click();
+  var tries=0;
+  var timer=setInterval(function(){
+    tries++;
+    if(db.certificates.length>before){
+      clearInterval(timer);
+      var c=db.certificates.find(function(x){return x.id===currentId;})||db.certificates[db.certificates.length-1];
+      if(c)printLetter(c);
+    } else if(tries>600){clearInterval(timer);}
+  },200);
+};
 window.printPreview=function(){var d=draft();var area=document.getElementById("printArea");area.innerHTML=letterHtml(d,"issued");setTimeout(function(){window.print();},300);};
 </script>
 </body>
