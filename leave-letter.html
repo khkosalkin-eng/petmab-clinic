@@ -2877,5 +2877,9 @@ resetForm();
   if(g==="M"||g==="F"){var r=document.querySelector("input[name=f-gender][value="+(g==="M"?"MALE":"FEMALE")+"]");if(r)r.checked=true;}
 }catch(e){}})();
 </script>
+<script>
+/* print the letter shown in the form (used by the clinic dialog's print button) */
+window.printPreview=function(){var d=draft();var area=document.getElementById("printArea");area.innerHTML=letterHtml(d,"issued");setTimeout(function(){window.print();},300);};
+</script>
 </body>
 </html>
