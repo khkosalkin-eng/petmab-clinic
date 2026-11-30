@@ -1084,6 +1084,9 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     var h12=hh%12;if(h12===0)h12=12;return "ម៉ោង "+h12+":"+mm+" "+period;}
   function sexKh(s){return s==="M"?"ប្រុស":s==="F"?"ស្រី":"—";}
   function num(v){v=parseFloat(v);return isNaN(v)?null:v;}
+  /* BP accepts mmHg (120/65) or cmHg (12/6.5): values up to 30 are x10 */
+  function bpS(v){var n=bpN(v);return n==null?String(v||"").trim():String(n);}
+  function bpN(v){var n=num(v);if(n==null)return null;return n>0&&n<=30?Math.round(n*10):n;}
   function toast(msg,err){var t=document.getElementById("toast");t.textContent=msg;
     t.className="toast show"+(err?" err":"");sfx(err?"err":"ok");clearTimeout(t._t);t._t=setTimeout(function(){t.className="toast";},2600);}
 
@@ -1841,6 +1844,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     applyReveal();updateVitalFeedback();
     var _sysI=document.getElementById("v_sys"),_diaI=document.getElementById("v_dia");
     if(_sysI&&_diaI)_sysI.addEventListener("input",function(){if(String(_sysI.value).length>=3){_diaI.focus();if(_diaI.select)_diaI.select();}});
+    [_sysI,_diaI].forEach(function(el){if(el)el.addEventListener("blur",function(){var n=bpN(el.value);if(n!=null&&String(n)!==el.value){el.value=n;updateVitalFeedback();}});});
   }
   /* generic searchable combobox (used for ICD-10 and drugs) */
   function setupCombo(input,listEl,data,getText,getBadge,getSearch,onPick,emptyLabel,openAll){
@@ -1893,9 +1897,9 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
   /* blood pressure in one place, like 120/65 (systolic / diastolic) */
   function bpField(sys,dia,g){
     return '<div class="field col-bp" data-g="'+g+'"><label for="v_sys">សម្ពាធឈាម (mmHg) <span class="flag-badge" id="flag_sys"></span></label>'+
-      '<div class="unit-in bp-in"><input id="v_sys" type="number" inputmode="numeric" placeholder="120" aria-label="ស៊ីស្តូល" value="'+esc(sys)+'">'+
+      '<div class="unit-in bp-in"><input id="v_sys" type="number" step="any" inputmode="decimal" placeholder="120" aria-label="ស៊ីស្តូល" value="'+esc(sys)+'">'+
       '<span class="bp-slash">/</span>'+
-      '<input id="v_dia" type="number" inputmode="numeric" placeholder="65" aria-label="ដ្យាស្តូល" value="'+esc(dia)+'"></div></div>';
+      '<input id="v_dia" type="number" step="any" inputmode="decimal" placeholder="65" aria-label="ដ្យាស្តូល" value="'+esc(dia)+'"></div></div>';
   }
   function vfield(id,label,val,unit,type,step,g){
     return '<div class="field"'+(g!=null?' data-g="'+g+'"':'')+'><label for="v_'+id+'">'+label+' <span class="flag-badge" id="flag_'+id+'"></span></label>'+
@@ -1908,7 +1912,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
   }
   function updateVitalFeedback(){
     var g=function(k){return document.getElementById("v_"+k).value;};
-    var sys=num(g("sys")),dia=num(g("dia")),pulse=num(g("pulse")),temp=num(g("temp")),
+    var sys=bpN(g("sys")),dia=bpN(g("dia")),pulse=num(g("pulse")),temp=num(g("temp")),
         rr=num(g("rr")),spo2=num(g("spo2")),w=g("weight"),ht=g("height");
     var bp=flagBP(sys,dia);setFlag("sys",bp);setFlag("dia",bp);
     setFlag("pulse",flagPulse(pulse));setFlag("temp",flagTemp(temp));
@@ -2066,7 +2070,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     var g=function(id){var e=document.getElementById(id);return e?e.value.trim():"";};
     d.date=g("v_date")||todayISO();
     d.time=g("v_time")||"";
-    d.vitals={sys:g("v_sys"),dia:g("v_dia"),pulse:g("v_pulse"),temp:g("v_temp"),
+    d.vitals={sys:bpS(g("v_sys")),dia:bpS(g("v_dia")),pulse:g("v_pulse"),temp:g("v_temp"),
       rr:g("v_rr"),spo2:g("v_spo2"),weight:g("v_weight"),height:g("v_height"),glu:g("v_glu"),gluT:g("v_glut")};
     d.vitals.bmi=calcBMI(d.vitals.weight,d.vitals.height);
     var dxEl=document.getElementById("e_diagnosis");
