@@ -2368,7 +2368,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     }
     var lm=lunarInfo(Date.UTC(y,m-1,15,12,0,0)).month;
     /* always the current month by Phnom Penh time: no month buttons, so taps cannot move it */
-    openModal('<div class="lc-head"><div class="lc-t"><b>'+KMs[m-1]+" "+khNum(y)+'</b><small>ចន្ទគតិ '+lm+'</small></div></div>'+
+    openModal('<div class="lc-head"><div class="lc-t"><b>'+KMs[m-1]+" "+khNum(y)+'</b><small>'+lm+'</small></div></div>'+
       '<div class="lc-grid">'+dows+cells+'</div>'+
       '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-close>បិទ</button></div>',
       null);
