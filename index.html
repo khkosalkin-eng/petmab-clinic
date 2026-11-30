@@ -522,7 +522,7 @@
   }
   /* top info bar: clock (Phnom Penh time) and weather */
   .infobar{display:flex;align-items:center;justify-content:center;gap:.65rem;flex-wrap:wrap;min-height:31px;padding:.3rem max(16px,env(safe-area-inset-left,0px)) .3rem max(16px,env(safe-area-inset-right,0px));background:var(--sidebar-bg);border-bottom:1px solid var(--border);font-family:var(--kh);font-size:.8rem;color:var(--muted)}
-  .infobar{height:auto;min-height:0;overflow:visible;position:relative;z-index:1;line-height:1.45}
+  .infobar{height:auto;min-height:0;overflow:visible;position:relative;z-index:31;line-height:1.45;padding-top:calc(.3rem + env(safe-area-inset-top,0px))}
   .ib-clock{color:var(--fg);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
   .ib-sep{width:4px;height:4px;border-radius:50%;background:var(--faint)}
   .ib-wx{white-space:nowrap}
