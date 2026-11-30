@@ -544,6 +544,14 @@
   .print-overlay .sheet-page{margin:0;width:210mm;max-width:none}
   /* blood pressure: both numbers in one box */
   .bp-in input{flex:1;min-width:0;text-align:center;padding-left:.25rem;padding-right:.25rem}
+  .sym-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.1rem 0 .55rem}
+  .sym-chips .sym{display:inline-flex;margin:0;cursor:pointer}
+  .sym-chips .sym input{position:absolute;opacity:0;width:0;height:0}
+  .sym-chips .sym span{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;padding:.2rem .7rem;border:1px solid var(--border);border-radius:20px;background:var(--surface-2);font-size:.86rem;color:var(--text)}
+  .sym-chips .sym span:before{content:"";width:1rem;height:1rem;border:1.5px solid var(--faint);border-radius:4px;background:var(--surface)}
+  .sym-chips .sym input:checked+span{background:var(--accent-weak);border-color:var(--accent);color:var(--accent)}
+  .sym-chips .sym input:checked+span:before{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;border-color:var(--accent)}
+  .sym-chips .sym input:focus-visible+span{box-shadow:var(--ring)}
   #vitGrid{display:flex;flex-wrap:wrap;gap:.7rem .8rem}
   #vitGrid>.field{flex:0 0 auto;width:7.4rem;max-width:100%}
   #vitGrid>.field:has(#v_sys){width:10.6rem}
@@ -1094,6 +1102,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     var mm=p[1]||"00";var period=hh<12?"ព្រឹក":hh<17?"រសៀល":hh<19?"ល្ងាច":"យប់";
     var h12=hh%12;if(h12===0)h12=12;return "ម៉ោង "+h12+":"+mm+" "+period;}
   function sexKh(s){return s==="M"?"ប្រុស":s==="F"?"ស្រី":"—";}
+  var SYMPTOMS=["ក្ដៅខ្លួន","ក្អក","ឈឺក្បាល","ឈឺបំពង់ក","ហៀរសំបោរ","ក្អួត","រាគ","ឈឺពោះ","វិលមុខ","ឈឺទ្រូង","ហត់ ដកដង្ហើមខ្លី","ឈឺខ្នង","ឈឺសន្លាក់","កន្ទួលរមាស់","អស់កម្លាំង"];
   function num(v){v=parseFloat(v);return isNaN(v)?null:v;}
   /* BP accepts mmHg (120/65) or cmHg (12/6.5): values up to 30 are x10 */
   function bpS(v){var n=bpN(v);return n==null?String(v||"").trim():String(n);}
@@ -1801,7 +1810,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     // exam
     h+='<div class="form-card"><h3>ទម្រង់ពិនិត្យ</h3>'+
       '<div class="grid">'+
-        '<div class="field"><label>សញ្ញាតម្អូញ / រោគសញ្ញារបស់អ្នកជំងឺ</label><textarea id="e_complaint" placeholder="ឧ. ក្ដៅខ្លួន ក្អក ឈឺក្បាល ៣ថ្ងៃ ...">'+esc(ex.complaint)+'</textarea></div>'+
+        '<div class="field"><label>សញ្ញាតម្អូញ / រោគសញ្ញារបស់អ្នកជំងឺ</label><div class="sym-chips" id="symChips">'+SYMPTOMS.map(function(t,i){return '<label class="sym"><input type="checkbox" data-s="'+i+'"><span>'+t+'</span></label>';}).join('')+'</div><textarea id="e_complaint" placeholder="ឧ. ក្ដៅខ្លួន ក្អក ឈឺក្បាល ៣ថ្ងៃ ...">'+esc(ex.complaint)+'</textarea></div>'+
         '<div class="field"><label>រោគវិនិច្ឆ័យ (ICD-10) <span class="flag-badge" id="dxCodeBadge"></span></label>'+
           '<div class="dx-picker"><input id="e_diagnosis" autocomplete="off" value="'+esc(ex.diagnosis)+'" placeholder="វាយ ឬជ្រើសរើសជំងឺ...">'+
           '<div class="dx-list" id="dxList" hidden></div></div></div>'+
@@ -1832,6 +1841,21 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     document.getElementById("saveVisit").onclick=saveVisitForm;
 
     setupDxPicker(ex);
+
+    // common-symptom checkboxes <-> complaint text
+    (function(){
+      var ta=document.getElementById("e_complaint"),box=document.getElementById("symChips");
+      if(!ta||!box)return;
+      var cbs=[].slice.call(box.querySelectorAll("input"));
+      function sync(){cbs.forEach(function(c){c.checked=ta.value.indexOf(SYMPTOMS[+c.dataset.s])>=0;});}
+      cbs.forEach(function(c){c.addEventListener("change",function(){
+        var t=SYMPTOMS[+c.dataset.s],v=ta.value;
+        if(c.checked){if(v.indexOf(t)<0)ta.value=v.trim()?v.replace(/[\s,]+$/,"")+", "+t:t;}
+        else{ta.value=v.split(t).join("").replace(/\s*,\s*,+/g,", ").replace(/^[\s,]+|[\s,]+$/g,"").replace(/\s*,\s*/g,", ");}
+        ta.dispatchEvent(new Event("input",{bubbles:true}));sync();
+      });});
+      ta.addEventListener("input",sync);sync();
+    })();
 
     // vital signs — progressive reveal, one group at a time
     var VG=[["sys","dia"],["pulse"],["temp"],["weight"],["rr"],["spo2"],["height"],["glu"]];
