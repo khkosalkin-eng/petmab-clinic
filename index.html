@@ -573,8 +573,8 @@
   #vitGrid .unit-in input{min-width:0;width:100%}
   .bp-slash{flex:none;color:var(--muted);font-weight:700;font-size:1.25rem}
   .bd{width:1.2em;height:1.2em;vertical-align:-.25em;margin-right:.15em;fill:currentColor;flex:none}
-  .ib-sil{color:var(--sil);font-weight:700;white-space:nowrap}
-  .ib-nosil{color:var(--faint);white-space:nowrap}
+  .ib-sil{color:var(--sil);white-space:nowrap}
+  .ib-sil .bd{width:1.35em;height:1.35em;margin:0 0 0 .1em}
   .lc-d.sil{position:relative}
   .lc-d.sil .bd{position:absolute;top:3px;right:3px;width:.95rem;height:.95rem;margin:0;color:var(--sil)}
   .ib-lunar{-webkit-appearance:none;appearance:none;display:inline-block;height:auto;line-height:1.45;margin:0;vertical-align:middle;background:none;border:1px solid transparent;font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;padding:.12rem .45rem;border-radius:8px}
@@ -4814,7 +4814,7 @@ var qrcode = function() {
     var lu=document.getElementById("lunarTxt");
     if(lu){
       var sil=isSil(Date.UTC(+p.year,+p.month-1,+p.day,12,0,0));
-      lu.innerHTML=esc(lunarText(p).replace("ថ្ងៃ ","ថ្ងៃ"+wd+" "))+" &nbsp;"+(sil?'<span class="ib-sil">'+BUDDHA_SVG+'ថ្ងៃសីល</span>':'<span class="ib-nosil">មិនមែនថ្ងៃសីល</span>');
+      lu.innerHTML=esc(lunarText(p).replace("ថ្ងៃ ","ថ្ងៃ"+wd+" "))+(sil?' <span class="ib-sil" title="ថ្ងៃសីល" aria-label="ថ្ងៃសីល">'+BUDDHA_SVG+'</span>':'');
     }
   }
   function wxDesc(c){
