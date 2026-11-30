@@ -1557,39 +1557,47 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       '</div>';
     var root=document.getElementById("printRoot");
     root.innerHTML='<div class="print-overlay"><div class="print-bar">'+
-      '<div class="phint">ចុច <b>បោះពុម្ព</b> រួចជ្រើសម៉ាស៊ីនព្រីន និងក្រដាស <b>A4</b> ក្នុងផ្ទាំងរបស់ទូរស័ព្ទ (ឬរក្សាទុកជា PDF)</div>'+
-      '<div class="print-btns"><button type="button" id="printGo" class="go">បោះពុម្ព</button><button type="button" id="printPdf">PDF</button><button type="button" id="printClose">បិទ</button></div></div>'+
+      '<div class="phint">ចុច <b>បោះពុម្ព</b> ដើម្បីបើកផ្ទាំងជ្រើសម៉ាស៊ីនព្រីន (A4)។ បើមិនលេច ចុច <b>ចែករំលែក</b> រួចជ្រើស <b>Print</b></div>'+
+      '<div class="print-btns"><button type="button" id="printGo" class="go">បោះពុម្ព</button><button type="button" id="printShare">ចែករំលែក</button><button type="button" id="printPdf">PDF</button><button type="button" id="printClose">បិទ</button></div></div>'+
       '<div class="sheet-page">'+sheet+'</div></div>';
     document.getElementById("printClose").onclick=function(){root.innerHTML="";};
     var _pd=document.getElementById("printDo");if(_pd)_pd.onclick=function(){window.print();};
     var sheetEl=root.querySelector(".sheet-page");
     var pdfP=null;
     function pdfReady(){if(!pdfP)pdfP=sheetToPdfBlob(sheetEl);return pdfP;}
-    pdfReady().catch(function(){});  /* start building the PDF now so the tap can share it at once */
+    pdfReady().catch(function(){});  /* start building the PDF now so the share button can use it at once */
     var pdfName="ការពិនិត្យ-"+(p.code||"")+"-"+(v.date||"")+".pdf";
-    /* old way: a clean page holding only the A4 sheet that prints itself (used where files cannot be shared, e.g. desktop) */
+    /* a clean page that holds only the A4 sheet */
+    function sheetDoc(auto){
+      var page=sheetEl;
+      var css=[].map.call(document.querySelectorAll("style"),function(x){return x.textContent;}).join("\n");
+      var links=[].map.call(document.querySelectorAll("link[rel=stylesheet]"),function(l){return '<link rel="stylesheet" href="'+l.href+'">';}).join("");
+      return '<!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>បោះពុម្ព</title>'+links+'<style>'+css+'\nbody{margin:0;background:#fff}.sheet-page{box-shadow:none;margin:0 auto;max-width:none}</style></head><body>'+page.outerHTML+(auto?'<script>window.addEventListener("load",function(){setTimeout(function(){window.print();},700);});<\/script>':'')+'</body></html>';
+    }
+    /* hidden frame prepared in advance: the tap prints it at once, so the phone's own print screen opens straight away */
+    var printFrame=document.createElement("iframe");
+    printFrame.setAttribute("aria-hidden","true");
+    printFrame.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none";
+    printFrame.srcdoc=sheetDoc(false);
+    root.appendChild(printFrame);
+    /* fallback: the same clean page in a new tab that prints itself */
     function legacyPrint(){
-      /* print from a clean page that holds only the A4 sheet: phones print this far more reliably than the app page with its overlay */
       var opened=null;
-      try{
-        var page=root.querySelector(".sheet-page");
-        var css=[].map.call(document.querySelectorAll("style"),function(x){return x.textContent;}).join("\n");
-        var links=[].map.call(document.querySelectorAll("link[rel=stylesheet]"),function(l){return '<link rel="stylesheet" href="'+l.href+'">';}).join("");
-        var html='<!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>បោះពុម្ព</title>'+links+'<style>'+css+'\nbody{margin:0;background:#fff}.sheet-page{box-shadow:none;margin:0 auto;max-width:none}</style></head><body>'+page.outerHTML+'<script>window.addEventListener("load",function(){setTimeout(function(){window.print();},700);});<\/script></body></html>';
-        opened=window.open(URL.createObjectURL(new Blob([html],{type:"text/html"})),"_blank");
-      }catch(e){opened=null;}
+      try{opened=window.open(URL.createObjectURL(new Blob([sheetDoc(true)],{type:"text/html"})),"_blank");}catch(e){opened=null;}
       if(!opened)window.print();
-      /* shown inside a preview frame (e.g. an Artifact), the phone may not open its print dialog */
       var framed=false;try{framed=window.self!==window.top;}catch(e){framed=true;}
       if(framed)toast("បើមិនឃើញផ្ទាំងបោះពុម្ព សូមបើកគេហទំព័រក្នុង browser ផ្ទាល់ (khkosalkin-eng.github.io/petmab-clinic) រួចចុចបោះពុម្ពម្ដងទៀត");
     }
-    function canSharePdf(){try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"],{type:"application/pdf"})],"a.pdf",{type:"application/pdf"})]}));}catch(e){return false;}}
-    /* phones: share the A4 PDF to the system share sheet, where "Print" sends it to the connected printer */
     document.getElementById("printGo").onclick=function(){
-      if(!canSharePdf()){legacyPrint();return;}
+      try{printFrame.contentWindow.focus();printFrame.contentWindow.print();}catch(e){legacyPrint();}
+    };
+    function canSharePdf(){try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"],{type:"application/pdf"})],"a.pdf",{type:"application/pdf"})]}));}catch(e){return false;}}
+    /* share the A4 PDF: the share sheet has "Print", which opens the phone's print screen with the PDF */
+    document.getElementById("printShare").onclick=function(){
+      if(!canSharePdf()){toast("ឧបករណ៍នេះមិនអាចចែករំលែកឯកសារបានទេ សូមប្រើ «បោះពុម្ព» ឬ «PDF»",true);return;}
       pdfReady().then(function(blob){
         return navigator.share({files:[new File([blob],pdfName,{type:"application/pdf"})],title:"ឯកសារពិនិត្យ"});
-      }).catch(function(e){if(e&&e.name==="AbortError")return;legacyPrint();});
+      }).catch(function(e){if(e&&e.name==="AbortError")return;toast("ចែករំលែកមិនបាន សូមប្រើ «PDF» ឬ «បោះពុម្ព»",true);});
     };
     document.getElementById("printPdf").onclick=function(){
       pdfReady().then(function(blob){
