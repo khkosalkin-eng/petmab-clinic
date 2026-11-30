@@ -1481,6 +1481,33 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
         function(){fallbackCopy(text);});
     } else fallbackCopy(text);
   }
+  /* PDF of the A4 sheet: the sheet is drawn by the browser (so Khmer is right), then placed in an A4 PDF */
+  var H2C_URL="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",JSPDF_URL="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js";
+  var _scriptP={};
+  function loadScriptOnce(url){
+    return _scriptP[url]||(_scriptP[url]=new Promise(function(res,rej){
+      var sc=document.createElement("script");sc.src=url;sc.onload=res;
+      sc.onerror=function(){delete _scriptP[url];rej(new Error("load "+url));};document.head.appendChild(sc);}));
+  }
+  function sheetToPdfBlob(sheetEl){
+    return Promise.all([loadScriptOnce(H2C_URL),loadScriptOnce(JSPDF_URL)]).then(function(){
+      var box=document.createElement("div");
+      box.style.cssText="position:fixed;left:-10000px;top:0;width:210mm;background:#fff";
+      var clone=sheetEl.cloneNode(true);
+      clone.style.cssText="width:210mm;max-width:none;margin:0;box-shadow:none";
+      box.appendChild(clone);document.body.appendChild(box);
+      return (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){
+        return window.html2canvas(clone,{scale:2,backgroundColor:"#ffffff",useCORS:true});
+      }).then(function(canvas){
+        document.body.removeChild(box);
+        var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
+        var w=210,h=canvas.height/canvas.width*w,pages=Math.max(1,Math.ceil(h/297-0.02));
+        var img=canvas.toDataURL("image/jpeg",0.92);
+        for(var i=0;i<pages;i++){if(i)pdf.addPage();pdf.addImage(img,"JPEG",0,-i*297,w,h);}
+        return pdf.output("blob");
+      }).catch(function(e){if(box.parentNode)box.parentNode.removeChild(box);throw e;});
+    });
+  }
   function openPrintSheet(p,v){
     var vt=v.vitals||{},ex=v.exam||{},tr=v.treatment||{};
     var bmi=vt.bmi!=null?vt.bmi:calcBMI(vt.weight,vt.height);
@@ -1531,11 +1558,17 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     var root=document.getElementById("printRoot");
     root.innerHTML='<div class="print-overlay"><div class="print-bar">'+
       '<div class="phint">ចុច <b>បោះពុម្ព</b> រួចជ្រើសម៉ាស៊ីនព្រីន និងក្រដាស <b>A4</b> ក្នុងផ្ទាំងរបស់ទូរស័ព្ទ (ឬរក្សាទុកជា PDF)</div>'+
-      '<div class="print-btns"><button type="button" id="printGo" class="go">បោះពុម្ព</button><button type="button" id="printClose">បិទ</button></div></div>'+
+      '<div class="print-btns"><button type="button" id="printGo" class="go">បោះពុម្ព</button><button type="button" id="printPdf">PDF</button><button type="button" id="printClose">បិទ</button></div></div>'+
       '<div class="sheet-page">'+sheet+'</div></div>';
     document.getElementById("printClose").onclick=function(){root.innerHTML="";};
     var _pd=document.getElementById("printDo");if(_pd)_pd.onclick=function(){window.print();};
-    document.getElementById("printGo").onclick=function(){
+    var sheetEl=root.querySelector(".sheet-page");
+    var pdfP=null;
+    function pdfReady(){if(!pdfP)pdfP=sheetToPdfBlob(sheetEl);return pdfP;}
+    pdfReady().catch(function(){});  /* start building the PDF now so the tap can share it at once */
+    var pdfName="ការពិនិត្យ-"+(p.code||"")+"-"+(v.date||"")+".pdf";
+    /* old way: a clean page holding only the A4 sheet that prints itself (used where files cannot be shared, e.g. desktop) */
+    function legacyPrint(){
       /* print from a clean page that holds only the A4 sheet: phones print this far more reliably than the app page with its overlay */
       var opened=null;
       try{
@@ -1549,6 +1582,20 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       /* shown inside a preview frame (e.g. an Artifact), the phone may not open its print dialog */
       var framed=false;try{framed=window.self!==window.top;}catch(e){framed=true;}
       if(framed)toast("បើមិនឃើញផ្ទាំងបោះពុម្ព សូមបើកគេហទំព័រក្នុង browser ផ្ទាល់ (khkosalkin-eng.github.io/petmab-clinic) រួចចុចបោះពុម្ពម្ដងទៀត");
+    }
+    function canSharePdf(){try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"],{type:"application/pdf"})],"a.pdf",{type:"application/pdf"})]}));}catch(e){return false;}}
+    /* phones: share the A4 PDF to the system share sheet, where "Print" sends it to the connected printer */
+    document.getElementById("printGo").onclick=function(){
+      if(!canSharePdf()){legacyPrint();return;}
+      pdfReady().then(function(blob){
+        return navigator.share({files:[new File([blob],pdfName,{type:"application/pdf"})],title:"ឯកសារពិនិត្យ"});
+      }).catch(function(e){if(e&&e.name==="AbortError")return;legacyPrint();});
+    };
+    document.getElementById("printPdf").onclick=function(){
+      pdfReady().then(function(blob){
+        var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=pdfName;document.body.appendChild(a);a.click();
+        setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a);},1000);
+      }).catch(function(){toast("បង្កើត PDF មិនបាន សូមព្យាយាមម្ដងទៀត",true);});
     };
     root.querySelector(".print-overlay").scrollTop=0;
   }
