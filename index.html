@@ -1530,12 +1530,17 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       '</div>';
     var root=document.getElementById("printRoot");
     root.innerHTML='<div class="print-overlay"><div class="print-bar">'+
-      '<div class="phint">ចុច <b>បោះពុម្ព</b> រួចជ្រើសក្រដាស A4 (ឬរក្សាទុកជា PDF)</div>'+
+      '<div class="phint">ចុច <b>បោះពុម្ព</b> រួចជ្រើសម៉ាស៊ីនព្រីន និងក្រដាស <b>A4</b> ក្នុងផ្ទាំងរបស់ទូរស័ព្ទ (ឬរក្សាទុកជា PDF)</div>'+
       '<div class="print-btns"><button type="button" id="printGo" class="go">បោះពុម្ព</button><button type="button" id="printClose">បិទ</button></div></div>'+
       '<div class="sheet-page">'+sheet+'</div></div>';
     document.getElementById("printClose").onclick=function(){root.innerHTML="";};
     var _pd=document.getElementById("printDo");if(_pd)_pd.onclick=function(){window.print();};
-    document.getElementById("printGo").onclick=function(){window.print();};
+    document.getElementById("printGo").onclick=function(){
+      window.print();
+      /* shown inside a preview frame (e.g. an Artifact), the phone may not open its print dialog */
+      var framed=false;try{framed=window.self!==window.top;}catch(e){framed=true;}
+      if(framed)toast("បើមិនឃើញផ្ទាំងបោះពុម្ព សូមបើកគេហទំព័រក្នុង browser ផ្ទាល់ (khkosalkin-eng.github.io/petmab-clinic) រួចចុចបោះពុម្ពម្ដងទៀត");
+    };
     root.querySelector(".print-overlay").scrollTop=0;
   }
 
