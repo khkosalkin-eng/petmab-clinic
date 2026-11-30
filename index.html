@@ -1527,8 +1527,8 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     (tr.meds||[]).forEach(function(m){if(!m.name)return;
       rx+='<tr><td>'+esc(m.name)+'</td><td class="c">'+esc(m.morning||"")+'</td><td class="c">'+esc(m.noon||"")+
         '</td><td class="c">'+esc(m.evening||"")+'</td><td class="c">'+esc(m.night||"")+
-        '</td><td>'+esc(m.meal||"")+'</td><td>'+esc(m.dur||"")+'</td></tr>';});
-    if(!rx)rx='<tr><td colspan="7" class="c" style="color:#888">—</td></tr>';
+        '</td><td>'+esc(m.meal||"")+'</td></tr>';});
+    if(!rx)rx='<tr><td colspan="6" class="c" style="color:#888">—</td></tr>';
     var dx=ex.diagnosis?esc(ex.diagnosis)+(ex.dxCode?' ('+esc(ex.dxCode)+')':''):"—";
     var sheet=
       '<div class="sheet-h">'+
@@ -1552,7 +1552,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       '<div class="sheet-sec"><h4>សញ្ញាតម្អូញ / រោគសញ្ញា</h4><div class="sheet-free">'+(ex.complaint?esc(ex.complaint):"—")+'</div></div>'+
       '<div class="sheet-sec"><h4>រោគវិនិច្ឆ័យ</h4><div class="sheet-free">'+dx+'</div></div>'+
       '<div class="sheet-sec"><h4>ឱសថ / វេជ្ជបញ្ជា</h4>'+
-        '<table class="rx"><thead><tr><th>ឈ្មោះថ្នាំ</th><th class="c">ព្រឹក</th><th class="c">ថ្ងៃ</th><th class="c">ល្ងាច</th><th class="c">យប់</th><th>របៀបប្រើ</th><th>រយៈពេល</th></tr></thead><tbody>'+rx+'</tbody></table></div>'+
+        '<table class="rx"><thead><tr><th>ឈ្មោះថ្នាំ</th><th class="c">ព្រឹក</th><th class="c">ថ្ងៃ</th><th class="c">ល្ងាច</th><th class="c">យប់</th><th>របៀបប្រើ</th></tr></thead><tbody>'+rx+'</tbody></table></div>'+
       (tr.advice?'<div class="sheet-sec"><h4>ការណែនាំ</h4><div class="sheet-free">'+esc(tr.advice)+'</div></div>':'')+
       '<div class="sheet-foot">'+
         '<div class="note">'+(tr.followUp?'ណាត់ជួបបន្ទាប់៖ <b>'+esc(fmtDate(tr.followUp))+'</b>':'')+'</div>'+
