@@ -2875,6 +2875,8 @@ resetForm();
   if(n){var fn=document.getElementById("f-name");fn.value=n;fn.dispatchEvent(new Event("input"));}
   if(a){var fa=document.getElementById("f-age");fa.value=a;fa.dispatchEvent(new Event("input"));}
   if(g==="M"||g==="F"){var r=document.querySelector("input[name=f-gender][value="+(g==="M"?"MALE":"FEMALE")+"]");if(r)r.checked=true;}
+  /* opened in a new tab from the clinic's print button: print the letter straight away */
+  if(q.get("print")==="1"){setTimeout(function(){if(window.printPreview)window.printPreview();},500);}
 }catch(e){}})();
 </script>
 <script>
