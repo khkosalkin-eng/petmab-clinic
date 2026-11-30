@@ -544,6 +544,10 @@
   .print-overlay .sheet-page{margin:0;width:210mm;max-width:none}
   /* blood pressure: both numbers in one box */
   .bp-in input{flex:1;min-width:0;text-align:center;padding-left:.25rem;padding-right:.25rem}
+  #vitGrid{display:flex;flex-wrap:wrap;gap:.7rem .8rem}
+  #vitGrid>.field{flex:0 0 auto;width:9.25rem;max-width:100%}
+  #vitGrid>.field:has(#v_glu){width:14rem}
+  #vitGrid .unit-in input{min-width:0;width:100%}
   .bp-slash{flex:none;color:var(--muted);font-weight:700;font-size:1.25rem}
   .ib-lunar{-webkit-appearance:none;appearance:none;display:inline-block;height:auto;line-height:1.45;margin:0;vertical-align:middle;background:none;border:1px solid transparent;font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;padding:.12rem .45rem;border-radius:8px}
   .ib-lunar:hover{background:var(--surface-2);border-color:var(--border)}
