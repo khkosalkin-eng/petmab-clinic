@@ -2367,15 +2367,11 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       cells+='<button type="button" class="lc-d'+(isT?" tod":"")+'"><b>'+khNum(d)+'</b><small>'+khNum(li.day)+" "+li.phase+"</small></button>";
     }
     var lm=lunarInfo(Date.UTC(y,m-1,15,12,0,0)).month;
-    openModal('<div class="lc-head"><button type="button" class="lc-nav" data-prev aria-label="ខែមុន">‹</button>'+
-      '<div class="lc-t"><b>'+KMs[m-1]+" "+khNum(y)+"</b><small>ចន្ទគតិ "+lm+"</small></div>"+
-      '<button type="button" class="lc-nav" data-next aria-label="ខែបន្ទាប់">›</button></div>'+
+    /* always the current month by Phnom Penh time: no month buttons, so taps cannot move it */
+    openModal('<div class="lc-head"><div class="lc-t"><b>'+KMs[m-1]+" "+khNum(y)+'</b><small>ចន្ទគតិ '+lm+'</small></div></div>'+
       '<div class="lc-grid">'+dows+cells+'</div>'+
       '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-close>បិទ</button></div>',
-      function(el){
-        el.querySelector("[data-prev]").onclick=function(){lunarCal(y,m-1);};
-        el.querySelector("[data-next]").onclick=function(){lunarCal(y,m+1);};
-      });
+      null);
   }
   function tickClock(){
     var el=document.getElementById("clockTxt");if(!el)return;
