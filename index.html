@@ -404,6 +404,10 @@
   .brand-txt span{font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--faint)}
   .search input{background:var(--surface);border-radius:10px;box-shadow:var(--shadow-sm)}
   .search input:focus{outline:none;box-shadow:var(--ring);border-color:var(--accent)}
+  /* search box in the same teal as the New button */
+  .search input{border:1.5px solid var(--brand);background:var(--accent-weak);color:var(--brand-2)}
+  .search input::placeholder{color:var(--brand-2);opacity:.8}
+  .search input:focus{border-color:var(--brand);box-shadow:var(--ring)}
   .newbtn{background:linear-gradient(140deg,var(--brand),var(--brand-2));border-radius:10px;box-shadow:0 5px 13px -5px rgba(12,122,129,.55)}
   .pcount{font-weight:700}
   .pitem{padding:.6rem .68rem;border-radius:12px;gap:.7rem}
