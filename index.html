@@ -3850,7 +3850,7 @@ var qrcode = function() {
         '<table class="rx"><thead><tr><th>ឈ្មោះថ្នាំ</th><th class="c">ព្រឹក</th><th class="c">ថ្ងៃ</th><th class="c">ល្ងាច</th><th class="c">យប់</th><th>របៀបប្រើ</th></tr></thead><tbody>'+rx+'</tbody></table></div>'+
       '<div class="sheet-sec sheet-advqr">'+
         '<div class="advcol">'+(tr.advice?'<h4>ការណែនាំ</h4><div class="sheet-free sheet-box">'+esc(tr.advice)+'</div>':'')+'</div>'+
-        '<div class="qrcol" title="QR"><div class="qrimg">'+qrSvg("ឈ្មោះ៖ "+(p.name||"")+(p.code?"\nលេខ៖ "+p.code:"")+"\nកាលបរិច្ឆេទ៖ "+fmtDate(v.date)+(v.time?"\nម៉ោង៖ "+khTime(v.time):""))+'</div></div>'+
+        '<div class="qrcol" title="QR"><div class="qrimg">'+qrSvg(khNum("ឈ្មោះ៖ "+(p.name||"")+(p.code?"\nលេខ៖ "+p.code:"")+"\nកាលបរិច្ឆេទ៖ "+fmtDate(v.date)+(v.time?"\nម៉ោងចូល៖ "+khTime(v.time).replace(/^ម៉ោង /,""):"")+"\nម៉ោងចេញ៖ "+khTime(nowTime()).replace(/^ម៉ោង /,"")))+'</div></div>'+
       '</div>'+
       '<div class="sheet-foot">'+
         '<div class="note">'+(tr.followUp?'ណាត់ជួបបន្ទាប់៖ <b>'+esc(fmtDate(tr.followUp))+'</b>':'')+'</div>'+
