@@ -1536,7 +1536,16 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     document.getElementById("printClose").onclick=function(){root.innerHTML="";};
     var _pd=document.getElementById("printDo");if(_pd)_pd.onclick=function(){window.print();};
     document.getElementById("printGo").onclick=function(){
-      window.print();
+      /* print from a clean page that holds only the A4 sheet: phones print this far more reliably than the app page with its overlay */
+      var opened=null;
+      try{
+        var page=root.querySelector(".sheet-page");
+        var css=[].map.call(document.querySelectorAll("style"),function(x){return x.textContent;}).join("\n");
+        var links=[].map.call(document.querySelectorAll("link[rel=stylesheet]"),function(l){return '<link rel="stylesheet" href="'+l.href+'">';}).join("");
+        var html='<!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>បោះពុម្ព</title>'+links+'<style>'+css+'\nbody{margin:0;background:#fff}.sheet-page{box-shadow:none;margin:0 auto;max-width:none}</style></head><body>'+page.outerHTML+'<script>window.addEventListener("load",function(){setTimeout(function(){window.print();},700);});<\/script></body></html>';
+        opened=window.open(URL.createObjectURL(new Blob([html],{type:"text/html"})),"_blank");
+      }catch(e){opened=null;}
+      if(!opened)window.print();
       /* shown inside a preview frame (e.g. an Artifact), the phone may not open its print dialog */
       var framed=false;try{framed=window.self!==window.top;}catch(e){framed=true;}
       if(framed)toast("បើមិនឃើញផ្ទាំងបោះពុម្ព សូមបើកគេហទំព័រក្នុង browser ផ្ទាល់ (khkosalkin-eng.github.io/petmab-clinic) រួចចុចបោះពុម្ពម្ដងទៀត");
