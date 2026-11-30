@@ -1289,10 +1289,11 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     var h='<div class="pcount">'+list.length+' នាក់</div>';
     list.forEach(function(p){
       var last=p.visits&&p.visits.length?fmtDate(p.visits[p.visits.length-1].date):"មិនទាន់ពិនិត្យ";
+      var lastV=p.visits&&p.visits.length?p.visits[p.visits.length-1]:null;
       h+='<div class="pitem'+(p.id===selId?" sel":"")+'" data-id="'+p.id+'">'+
         '<div class="avatar">'+avatarHTML(p)+'</div>'+
         '<div class="pi-main"><b>'+esc(p.name||"គ្មានឈ្មោះ")+'</b>'+
-        '<span>'+sexKh(p.sex)+(p.age?" · "+p.age+" ឆ្នាំ":"")+' · '+esc(last)+'</span></div>'+
+        '<span>'+sexKh(p.sex)+(p.age?" · "+p.age+" ឆ្នាំ":"")+' · '+esc(last)+(lastV&&lastV.time?' '+esc(khTime(lastV.time)):'')+'</span></div>'+
         '<div class="pi-id num">'+esc(p.code||"")+'</div></div>';
     });
     el.innerHTML=h;
