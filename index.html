@@ -367,6 +367,7 @@
   table.rx th,table.rx td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
   table.rx th{background:#f0f0f0;font-size:11px}
   table.rx td.c,table.rx th.c{text-align:center}
+  .sheet-box{border:1px solid #999;border-radius:5px;padding:6px 9px}
   .sheet-free{white-space:pre-wrap;word-break:break-word;min-height:1.2em}
   .sheet-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px;gap:16px}
   .sheet-foot .note{font-size:11px;color:#666}
@@ -1553,7 +1554,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       '<div class="sheet-sec"><h4>រោគវិនិច្ឆ័យ</h4><div class="sheet-free">'+dx+'</div></div>'+
       '<div class="sheet-sec"><h4>ឱសថ / វេជ្ជបញ្ជា</h4>'+
         '<table class="rx"><thead><tr><th>ឈ្មោះថ្នាំ</th><th class="c">ព្រឹក</th><th class="c">ថ្ងៃ</th><th class="c">ល្ងាច</th><th class="c">យប់</th><th>របៀបប្រើ</th></tr></thead><tbody>'+rx+'</tbody></table></div>'+
-      (tr.advice?'<div class="sheet-sec"><h4>ការណែនាំ</h4><div class="sheet-free">'+esc(tr.advice)+'</div></div>':'')+
+      (tr.advice?'<div class="sheet-sec"><h4>ការណែនាំ</h4><div class="sheet-free sheet-box">'+esc(tr.advice)+'</div></div>':'')+
       '<div class="sheet-foot">'+
         '<div class="note">'+(tr.followUp?'ណាត់ជួបបន្ទាប់៖ <b>'+esc(fmtDate(tr.followUp))+'</b>':'')+'</div>'+
         '<div class="sheet-sign">ហត្ថលេខា និងឈ្មោះអ្នកពិនិត្យ<div class="line">&nbsp;</div></div>'+
