@@ -543,8 +543,7 @@
   .print-overlay .sheet-scale{width:210mm;transform-origin:top left}
   .print-overlay .sheet-page{margin:0;width:210mm;max-width:none}
   /* blood pressure: both numbers in one box */
-  .field.col-bp{grid-column:span 2}
-  .bp-in input{flex:1;min-width:0;text-align:center}
+  .bp-in input{flex:1;min-width:0;text-align:center;padding-left:.25rem;padding-right:.25rem}
   .bp-slash{flex:none;color:var(--muted);font-weight:700;font-size:1.25rem}
   .ib-lunar{-webkit-appearance:none;appearance:none;display:inline-block;height:auto;line-height:1.45;margin:0;vertical-align:middle;background:none;border:1px solid transparent;font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;padding:.12rem .45rem;border-radius:8px}
   .ib-lunar:hover{background:var(--surface-2);border-color:var(--border)}
@@ -1893,10 +1892,10 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
 
   /* blood pressure in one place, like 120/65 (systolic / diastolic) */
   function bpField(sys,dia,g){
-    return '<div class="field col-bp" data-g="'+g+'"><label for="v_sys">សម្ពាធឈាម (ស៊ីស្តូល / ដ្យាស្តូល) <span class="flag-badge" id="flag_sys"></span></label>'+
+    return '<div class="field col-bp" data-g="'+g+'"><label for="v_sys">សម្ពាធឈាម (mmHg) <span class="flag-badge" id="flag_sys"></span></label>'+
       '<div class="unit-in bp-in"><input id="v_sys" type="number" inputmode="numeric" placeholder="120" aria-label="ស៊ីស្តូល" value="'+esc(sys)+'">'+
       '<span class="bp-slash">/</span>'+
-      '<input id="v_dia" type="number" inputmode="numeric" placeholder="65" aria-label="ដ្យាស្តូល" value="'+esc(dia)+'"><span class="u">mmHg</span></div></div>';
+      '<input id="v_dia" type="number" inputmode="numeric" placeholder="65" aria-label="ដ្យាស្តូល" value="'+esc(dia)+'"></div></div>';
   }
   function vfield(id,label,val,unit,type,step,g){
     return '<div class="field"'+(g!=null?' data-g="'+g+'"':'')+'><label for="v_'+id+'">'+label+' <span class="flag-badge" id="flag_'+id+'"></span></label>'+
