@@ -2378,7 +2378,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     var p=phnomParts();
     var wd=WX_DAYS[new Date(Date.UTC(+p.year,+p.month-1,+p.day)).getUTCDay()];
     el.textContent=wd+" "+p.day+" "+KMs[+p.month-1]+" "+p.year+" · ម៉ោង "+p.hour+":"+p.minute;
-    var lu=document.getElementById("lunarTxt");if(lu)lu.textContent=lunarText(p);
+    var lu=document.getElementById("lunarTxt");if(lu)lu.textContent=lunarText(p).replace("ថ្ងៃ ","ថ្ងៃ"+wd+" ");
   }
   function wxDesc(c){
     if(c===0)return "☀ ថ្ងៃស្រឡះ";
