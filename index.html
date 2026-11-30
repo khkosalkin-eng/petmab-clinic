@@ -539,6 +539,9 @@
   .print-bar button.go{background:var(--brand);color:var(--accent-fg);font-weight:700}
   @media(max-width:859px){.print-bar{flex-wrap:wrap}.print-bar button{min-height:44px;padding:.45rem 1rem}}
   .print-bar a.chromebtn{display:inline-flex;align-items:center;min-height:44px;padding:.45rem 1rem;border-radius:8px;background:var(--brand);color:var(--accent-fg);font-family:var(--kh);font-weight:700;font-size:.85rem;text-decoration:none}
+  .print-overlay .sheet-fit{margin:12px auto;overflow:hidden}
+  .print-overlay .sheet-scale{width:210mm;transform-origin:top left}
+  .print-overlay .sheet-page{margin:0;width:210mm;max-width:none}
   .ib-lunar{-webkit-appearance:none;appearance:none;display:inline-block;height:auto;line-height:1.45;margin:0;vertical-align:middle;background:none;border:1px solid transparent;font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;padding:.12rem .45rem;border-radius:8px}
   .ib-lunar:hover{background:var(--surface-2);border-color:var(--border)}
   .lc-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem}
@@ -1534,9 +1537,9 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     var isSamsung=/SamsungBrowser/i.test(navigator.userAgent);
     var chromeUrl="intent://"+location.host+location.pathname+location.search+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
     root.innerHTML='<div class="print-overlay"><div class="print-bar">'+
-      '<div class="phint">'+(isSamsung?'Samsung Internet ព្រីនមិនបានទេ សូមចុច <b>បើកក្នុង Chrome</b> ដើម្បីបោះពុម្ពបានល្អ':'ចុច <b>បោះពុម្ព</b> ដើម្បីបើកផ្ទាំងជ្រើសម៉ាស៊ីនព្រីន (A4)')+'</div>'+
+      '<div class="phint">'+(isSamsung?'Samsung Internet ព្រីនមិនបានទេ សូមចុច <b>បើកក្នុង Chrome</b> ដើម្បីបោះពុម្ពបានល្អ':'មើលក្រដាស A4 ខាងក្រោម រួចចុច <b>បោះពុម្ព</b> ដើម្បីបើកផ្ទាំងព្រីនរបស់ទូរស័ព្ទ')+'</div>'+
       '<div class="print-btns">'+(isSamsung?'<a id="printChrome" class="chromebtn" href="'+chromeUrl+'">បើកក្នុង Chrome</a>':'')+'<button type="button" id="printGo" class="go">បោះពុម្ព</button></div></div>'+
-      '<div class="sheet-page">'+sheet+'</div></div>';
+      '<div class="sheet-fit"><div class="sheet-scale"><div class="sheet-page">'+sheet+'</div></div></div></div>';
     var sheetEl=root.querySelector(".sheet-page");
     /* a clean page that holds only the A4 sheet */
     function sheetDoc(auto){
@@ -1574,6 +1577,16 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       /* back to the website at once; Samsung Internet cannot print, so keep the sheet there with its Chrome button */
       if(ok&&!isSamsung)endSheet();
     };
+    /* step 1 shows the whole A4 paper scaled to the screen; step 2 (the Print button) opens the phone's print screen */
+    function fitSheet(){
+      var fit=root.querySelector(".sheet-fit"),sc=root.querySelector(".sheet-scale"),ov=root.querySelector(".print-overlay");
+      if(!fit||!sc||!ov)return;
+      var W=sc.offsetWidth,k=Math.min(1,(ov.clientWidth-24)/W);
+      sc.style.transform="scale("+k+")";fit.style.width=(W*k)+"px";fit.style.height=(sc.offsetHeight*k)+"px";
+    }
+    fitSheet();
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSheet);
+    window.addEventListener("resize",fitSheet);
     root.querySelector(".print-overlay").scrollTop=0;
   }
 
