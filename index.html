@@ -631,7 +631,7 @@
 </style>
 </head>
 <body>
-<div class="infobar" id="infoBar"><span class="ib-clock" id="clockTxt">--:--</span><span class="ib-sep"></span><span class="ib-wx" id="wxTxt">អាកាសធាតុកំពុងផ្ទុក...</span></div>
+<div class="infobar" id="infoBar"><span class="ib-clock" id="clockTxt">--:--</span><span class="ib-sep"></span><span class="ib-wx" id="lunarTxt">ចន្ទគតិ...</span><span class="ib-sep"></span><span class="ib-wx" id="wxTxt">អាកាសធាតុកំពុងផ្ទុក...</span></div>
 <div class="app" id="app">
   <!-- top bar: shown on mobile and as sidebar header controls -->
   <div class="side" id="side">
@@ -2297,11 +2297,54 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       .formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});
     return p;
   }
+  /* Khmer lunar calendar (ចន្ទគតិ) shown in the top bar: moon age from a reference new moon (mean synodic month),
+     day count 1-15 កើត (waxing) and 1-15 រោច (waning), month name from the sun's sign at the new moon (amanta),
+     Buddhist era year and the 12-animal Khmer year sign. Approximate: may differ by a day from the printed calendar. */
+  var LUNAR_M=["ចេត្រ","ពិសាខ","ជេស្ឋ","អាសាឍ","ស្រាពណ៍","ភទ្របទ","អស្សុជ","កត្តិក","មិគសិរ","បុស្ស","មាឃ","ផល្គុន"];
+  var LUNAR_Y=["ជូត","ឆ្លូវ","ខាល","ថោះ","រោង","ម្សាញ់","មមី","មមែ","វក","រកា","ច","កុរ"];
+  var LUNAR_REF=Date.UTC(2000,0,6,18,14)/86400000+2440587.5-2440587.5;
+  function jdOf(ms){return ms/86400000+2440587.5;}
+  /* moon's elongation from the sun (Meeus main terms) gives the phase accurately: 0 = new moon, 180 = full moon */
+  function lunarInfo(ms){
+    var SYN=29.530588853,DEG=Math.PI/180;
+    function sunLon(t){var L0=280.46646+36000.76983*t,M=(357.52911+35999.05029*t)*DEG;
+      var C=(1.914602-0.004817*t)*Math.sin(M)+0.019993*Math.sin(2*M);var l=L0+C;return ((l%360)+360)%360;}
+    function moonLon(t){
+      var Lp=218.3164477+481267.88123421*t, D=(297.8501921+445267.1114034*t)*DEG, M=(357.5291092+35999.0502909*t)*DEG,
+          Mp=(134.9633964+477198.8675055*t)*DEG, F=(93.272095+483202.0175233*t)*DEG;
+      var s=6288774*Math.sin(Mp)+1274027*Math.sin(2*D-Mp)+658314*Math.sin(2*D)+213618*Math.sin(2*Mp)
+        -185116*Math.sin(M)-114332*Math.sin(2*F)+58793*Math.sin(2*D-2*Mp)+57066*Math.sin(2*D-M-Mp)
+        +53322*Math.sin(2*D+Mp)+45758*Math.sin(2*D-M)-40923*Math.sin(M-Mp)-34720*Math.sin(D)
+        -30383*Math.sin(M+Mp)+15327*Math.sin(2*D-2*F)-12528*Math.sin(Mp+2*F)+10980*Math.sin(Mp-2*F);
+      return ((Lp+s/1000000)%360+360)%360;
+    }
+    var t=(jdOf(ms)-2451545.0)/36525;
+    var E=((moonLon(t)-sunLon(t))%360+360)%360;
+    var n=Math.floor(E/(360/SYN)+0.5);
+    var day,phase;
+    if(n<=0||n>=30){day=15;phase="រោច";}
+    else if(n<=15){day=n;phase="កើត";}
+    else{day=n-15;phase="រោច";}
+    var tNew=(jdOf(ms)-E/360*SYN-2451545.0)/36525;
+    var sign=Math.floor(sunLon(tNew)/30);
+    return {day:day,phase:phase,month:LUNAR_M[sign%12]};
+  }
+  function khNum(n){return String(n).replace(/\d/g,function(c){return "០១២៣៤៥៦៧៨៩".charAt(+c);});}
+  function lunarText(p){
+    var ms=Date.UTC(+p.year,+p.month-1,+p.day,12,0,0);
+    var li=lunarInfo(ms);
+    var gy=+p.year,gm=+p.month,gd=+p.day;
+    var beYear=gy+543; var zYear=gy;
+    if(gm<4||(gm===4&&gd<14)){beYear=gy+542;zYear=gy-1;}
+    var zodiac=LUNAR_Y[((zYear-4)%12+12)%12];
+    return "ថ្ងៃ "+khNum(li.day)+" "+li.phase+" ខែ"+li.month+" ឆ្នាំ"+zodiac+" ព.ស. "+khNum(beYear);
+  }
   function tickClock(){
     var el=document.getElementById("clockTxt");if(!el)return;
     var p=phnomParts();
     var wd=WX_DAYS[new Date(Date.UTC(+p.year,+p.month-1,+p.day)).getUTCDay()];
     el.textContent=wd+" "+p.day+" "+KMs[+p.month-1]+" "+p.year+" · ម៉ោង "+p.hour+":"+p.minute;
+    var lu=document.getElementById("lunarTxt");if(lu)lu.textContent="ចន្ទគតិ៖ "+lunarText(p);
   }
   function wxDesc(c){
     if(c===0)return "☀ ថ្ងៃស្រឡះ";
