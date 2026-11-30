@@ -108,11 +108,6 @@
   .side{background:var(--surface);border-right:1px solid var(--border);
     display:flex;flex-direction:column;min-height:0}
   @media(min-width:860px){.side{width:320px;flex:none;height:100%}}
-  .side-head{display:none}
-  @media(min-width:860px){
-    .side-head{display:flex;align-items:center;gap:.55rem;
-      padding:1rem 1rem .85rem;border-bottom:1px solid var(--border)}
-  }
   .search{padding:.75rem 1rem;border-bottom:1px solid var(--border);display:flex;gap:.5rem}
   .search input{flex:1;min-width:0;border:1px solid var(--border);background:var(--surface-2);
     border-radius:9px;padding:.5rem .7rem}
@@ -258,15 +253,6 @@
   .bmi-out{font-variant-numeric:tabular-nums;font-weight:700}
 
   .meds-editor{display:flex;flex-direction:column;gap:.55rem}
-  .med-row{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:.4rem;align-items:center}
-  @media(max-width:560px){.med-row{grid-template-columns:1fr 1fr;position:relative;
-    border:1px solid var(--border);border-radius:10px;padding:.55rem;padding-top:.55rem;background:var(--surface-2)}
-    .med-row input{background:var(--surface)}}
-  .med-row input{border:1px solid var(--border);background:var(--surface-2);border-radius:8px;padding:.45rem .5rem;min-width:0;width:100%}
-  .med-row .rm{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border);
-    background:var(--surface);border-radius:8px;color:var(--crit)}
-  @media(max-width:560px){.med-row .rm{position:absolute;top:.4rem;right:.4rem;width:28px;height:28px;grid-column:2;justify-self:end}}
-  .med-row .rm svg{width:15px;height:15px}
   .addmed{align-self:flex-start;display:inline-flex;align-items:center;gap:.35rem;
     background:var(--surface-2);border:1px dashed var(--border-strong);color:var(--accent);
     border-radius:9px;padding:.45rem .8rem;font-weight:600;font-family:var(--kh);font-size:.83rem}
@@ -451,11 +437,6 @@
     border-top-color:var(--accent);animation:spin 1s linear infinite}
   .boot h2{font-family:var(--kh);font-size:1.1rem;margin-bottom:.4rem}
   .boot p{color:var(--muted);font-size:.9rem;margin-bottom:1.1rem}
-  .auth-box{width:100%;max-width:21rem;background:var(--surface);border:1px solid var(--border);
-    border-radius:18px;box-shadow:var(--shadow-lg);padding:1.6rem 1.4rem}
-  .auth-logo{width:52px;height:52px;border-radius:14px;margin:0 auto .9rem;display:grid;place-items:center;
-    color:#fff;background:linear-gradient(145deg,var(--brand),var(--brand-2));box-shadow:0 8px 20px -6px rgba(12,122,129,.5)}
-  .auth-logo svg{width:26px;height:26px}
   .auth-form{display:flex;flex-direction:column;gap:.6rem;margin-top:1.1rem;text-align:left}
   .auth-form input{width:100%;border:1px solid var(--border);background:var(--surface-2);border-radius:10px;
     padding:.65rem .75rem;font-family:var(--kh);font-size:1rem}
@@ -463,9 +444,6 @@
   .auth-form .btn{justify-content:center;padding:.7rem;margin-top:.2rem;font-size:.95rem}
   .auth-err{color:var(--crit);background:var(--crit-bg);border-radius:9px;padding:.5rem .65rem;font-size:.84rem;font-family:var(--kh)}
   .auth-ok{color:var(--ok);background:var(--ok-bg);border-radius:9px;padding:.5rem .65rem;font-size:.84rem;font-family:var(--kh)}
-  .auth-toggle{background:none;border:none;color:var(--accent);font-family:var(--kh);font-size:.85rem;
-    padding:.5rem;margin-top:.1rem;text-align:center;cursor:pointer}
-  .auth-toggle:hover{text-decoration:underline}
   .staff-row{display:flex;align-items:center;gap:.6rem;padding:.55rem .65rem;border:1px solid var(--border);
     border-radius:10px;background:var(--surface-2);margin-bottom:.4rem}
   .staff-row>div:first-child{flex:1;min-width:0}
@@ -478,7 +456,6 @@
   .staff-del:hover{background:var(--crit-bg)}
   /* clinic logo */
   .logo{background:#fff;border-radius:50%;box-shadow:0 0 0 1px var(--border),0 4px 12px -6px rgba(16,34,42,.35);overflow:hidden;padding:0}
-  .auth-logo{width:88px;height:88px;border-radius:50%;background:#fff;padding:0;overflow:hidden;margin:0 auto .5rem;box-shadow:0 0 0 1px var(--border),0 14px 30px -12px rgba(16,34,42,.45)}
   .logo-img{width:100%;height:100%;object-fit:contain;display:block}
   /* brand lockup: Khmer wordmark + KIN KOSAL */
   .brand-en{font-family:"Outfit","Inter",sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.2em;font-size:.6em;white-space:nowrap;color:var(--wm)}
@@ -497,7 +474,6 @@
   .photo-preview img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
   /* login badge: logo in the centre, name around it */
   /* login: logo only, larger */
-  .auth-logo{width:124px;height:124px;margin:0 auto .6rem}
   /* desktop: name wraps instead of cutting off; home button larger */
   .brand-txt .wordmark{white-space:normal;overflow:visible;text-overflow:clip}
   .brand-txt .wordmark .brand-en{white-space:normal}
@@ -535,7 +511,6 @@
   .ib-lunar:hover{background:var(--surface-2);border-color:var(--border)}
   .lc-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem}
   .lc-t{text-align:center;font-family:var(--kh)}.lc-t b{display:block;font-size:1rem}.lc-t small{color:var(--muted);font-size:.78rem}
-  .lc-nav{width:36px;height:36px;border:1px solid var(--border);background:var(--surface-2);border-radius:10px;font-size:1.2rem;cursor:pointer;color:var(--fg)}
   .lc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
   .lc-dow{font-size:.72rem;color:var(--muted);text-align:center;font-family:var(--kh);padding:.2rem 0}
   .lc-d{border:1px solid transparent;background:var(--surface-2);border-radius:9px;padding:.3rem 0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:50px;cursor:pointer;color:var(--fg);font-family:var(--kh)}
@@ -618,7 +593,6 @@
   #backFab:active{cursor:grabbing}
   /* login scene: sized by the picture (864 x 1233); everything inside is in cqw so it scales with it */
   .boot:has(.auth-scene){background:linear-gradient(180deg,#d7e2ff,#a9bdf0)}
-  .boot .bx.auth-box{display:none}
   .auth-scene{position:relative;container-type:inline-size;width:min(100vw,calc(100dvh * .7007));aspect-ratio:864/1233;background-size:100% 100%;background-repeat:no-repeat;font-family:var(--kh);border-radius:3cqw;overflow:hidden;animation:vtItem .6s cubic-bezier(.22,.8,.24,1) both}
   .as-logo{position:absolute;left:69.6%;top:24.6%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;overflow:hidden;box-shadow:0 0 0 .7cqw #fff,0 1.4cqw 3cqw -1cqw rgba(30,50,110,.55)}
   .as-logo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -953,14 +927,6 @@
   function saveSession(s){try{localStorage.setItem(AUTH_KEY,JSON.stringify(s));}catch(e){}}
   function clearSession(){try{localStorage.removeItem(AUTH_KEY);}catch(e){}session=null;}
   function isAdmin(){return !!(session&&session.role==="admin");}
-  function isAuthError(){return false;}
-  async function hashPw(p){
-    try{
-      var enc=new TextEncoder().encode(String(p)+"::clinic-pmrs-salt");
-      var buf=await crypto.subtle.digest("SHA-256",enc);
-      return Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,"0");}).join("");
-    }catch(e){return "p:"+String(p);}
-  }
   async function usersExist(){
     var res=await api("app_users?select=id&limit=1");
     if(!res.ok)throw new Error("HTTP "+res.status);
