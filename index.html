@@ -14,7 +14,7 @@
   /* Layout: sidebar patient list + main panel; stacks to one column on phone.
      Clinical palette — desaturated teal accent on cool slate neutrals. */
   :root{
-    --bg:#ecf0f3; --surface:#ffffff; --surface-2:#f4f6f9; --raise:#eef2f5;
+    --bg:#ecf0f3; --sil:#a8730a; --surface:#ffffff; --surface-2:#f4f6f9; --raise:#eef2f5;
     --sidebar-bg:#f9fbfc;
     --border:#e3e8ed; --border-strong:#ccd5dc;
     --fg:#0f1b22; --muted:#55646e; --faint:#8995a0;
@@ -33,7 +33,7 @@
     color-scheme:light;
   }
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-    --bg:#0c1216; --surface:#131e23; --surface-2:#18242a; --raise:#1e2b32;
+    --bg:#0c1216; --sil:#f0c24b; --surface:#131e23; --surface-2:#18242a; --raise:#1e2b32;
     --sidebar-bg:#101a1f;
     --border:#25353c; --border-strong:#32464f;
     --fg:#e6edf0; --muted:#97a7af; --faint:#70828b;
@@ -50,7 +50,7 @@
     color-scheme:dark;
   }}
   :root[data-theme="dark"]{
-    --bg:#0c1216; --surface:#131e23; --surface-2:#18242a; --raise:#1e2b32;
+    --bg:#0c1216; --sil:#f0c24b; --surface:#131e23; --surface-2:#18242a; --raise:#1e2b32;
     --sidebar-bg:#101a1f;
     --border:#25353c; --border-strong:#32464f;
     --fg:#e6edf0; --muted:#97a7af; --faint:#70828b;
@@ -572,6 +572,11 @@
   #vitGrid .unit-in input{padding-left:.45rem;padding-right:.3rem}
   #vitGrid .unit-in input{min-width:0;width:100%}
   .bp-slash{flex:none;color:var(--muted);font-weight:700;font-size:1.25rem}
+  .bd{width:1.2em;height:1.2em;vertical-align:-.25em;margin-right:.15em;fill:currentColor;flex:none}
+  .ib-sil{color:var(--sil);font-weight:700;white-space:nowrap}
+  .ib-nosil{color:var(--faint);white-space:nowrap}
+  .lc-d.sil{position:relative}
+  .lc-d.sil .bd{position:absolute;top:3px;right:3px;width:.95rem;height:.95rem;margin:0;color:var(--sil)}
   .ib-lunar{-webkit-appearance:none;appearance:none;display:inline-block;height:auto;line-height:1.45;margin:0;vertical-align:middle;background:none;border:1px solid transparent;font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;padding:.12rem .45rem;border-radius:8px}
   .ib-lunar:hover{background:var(--surface-2);border-color:var(--border)}
   .lc-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem}
@@ -4761,6 +4766,15 @@ var qrcode = function() {
     var sign=Math.floor(sunLon(tNew)/30);
     return {day:day,phase:phase,month:LUNAR_M[sign%12]};
   }
+  /* ថ្ងៃសីល (Buddhist holy day): 8 កើត, 15 កើត, 8 រោច and the last day of the waning half (the day before 1 កើត) */
+  var BUDDHA_SVG='<svg class="bd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .8c.9 0 1.5.7 1.5 1.5h-3c0-.8.6-1.5 1.5-1.5z"/><circle cx="12" cy="5" r="2.7"/><path d="M8 9.6c2.4-1.3 5.6-1.3 8 0L17.6 15H6.4z"/><ellipse cx="12" cy="17.4" rx="8.6" ry="2.6"/><ellipse cx="12" cy="20.9" rx="9.4" ry="1.5"/></svg>';
+  function isSil(ms){
+    var li=lunarInfo(ms);
+    if(li.phase==="កើត"&&(li.day===8||li.day===15))return true;
+    if(li.phase==="រោច"&&li.day===8)return true;
+    var nx=lunarInfo(ms+86400000);
+    return nx.phase==="កើត"&&nx.day===1;
+  }
   function lunarText(p){
     var ms=Date.UTC(+p.year,+p.month-1,+p.day,12,0,0);
     var li=lunarInfo(ms);
@@ -4780,7 +4794,8 @@ var qrcode = function() {
     for(var d=1;d<=days;d++){
       var li=lunarInfo(Date.UTC(y,m-1,d,12,0,0));
       var isT=(+t.year===y&&+t.month===m&&+t.day===d);
-      cells+='<button type="button" class="lc-d'+(isT?" tod":"")+'"><b>'+khNum(d)+'</b><small>'+khNum(li.day)+" "+li.phase+"</small></button>";
+      var sl=isSil(Date.UTC(y,m-1,d,12,0,0));
+      cells+='<button type="button" class="lc-d'+(isT?" tod":"")+(sl?" sil":"")+'"><b>'+khNum(d)+'</b><small>'+khNum(li.day)+" "+li.phase+"</small>"+(sl?BUDDHA_SVG:"")+"</button>";
     }
     var lm=lunarInfo(Date.UTC(y,m-1,15,12,0,0)).month;
     /* always the current month by Phnom Penh time: no month buttons, so taps cannot move it */
@@ -4796,7 +4811,11 @@ var qrcode = function() {
     var p=phnomParts();
     var wd=WX_DAYS[new Date(Date.UTC(+p.year,+p.month-1,+p.day)).getUTCDay()];
     el.textContent="ថ្ងៃ"+wd+" ទី "+p.day+" ខែ"+KMs[+p.month-1]+" ឆ្នាំ "+p.year+" · ម៉ោង "+p.hour+":"+p.minute+" "+periodKh(+p.hour);
-    var lu=document.getElementById("lunarTxt");if(lu)lu.textContent=lunarText(p).replace("ថ្ងៃ ","ថ្ងៃ"+wd+" ");
+    var lu=document.getElementById("lunarTxt");
+    if(lu){
+      var sil=isSil(Date.UTC(+p.year,+p.month-1,+p.day,12,0,0));
+      lu.innerHTML=esc(lunarText(p).replace("ថ្ងៃ ","ថ្ងៃ"+wd+" "))+" &nbsp;"+(sil?'<span class="ib-sil">'+BUDDHA_SVG+'ថ្ងៃសីល</span>':'<span class="ib-nosil">មិនមែនថ្ងៃសីល</span>');
+    }
   }
   function wxDesc(c){
     if(c===0)return "☀ ថ្ងៃស្រឡះ";
