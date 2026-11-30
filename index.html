@@ -531,6 +531,7 @@
   #clinicName .brand-en::before{opacity:1}
   /* patient name: light background behind it and a raised look */
   .pitem .pi-main b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;padding:.12rem .6rem;border-radius:999px;background:linear-gradient(180deg,#ffffff,var(--accent-weak));box-shadow:0 4px 10px -5px rgba(12,122,129,.5),inset 0 1px 0 #fff;text-shadow:0 1px 0 #fff,0 2px 2px rgba(16,34,42,.18)}
+  .newbtn.leavebtn{white-space:nowrap;padding:0 .75rem;font-size:.8rem;gap:.3rem}
   .ib-lunar{-webkit-appearance:none;appearance:none;display:inline-block;height:auto;line-height:1.45;margin:0;vertical-align:middle;background:none;border:1px solid transparent;font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;padding:.12rem .45rem;border-radius:8px}
   .ib-lunar:hover{background:var(--surface-2);border-color:var(--border)}
   .lc-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem}
@@ -675,6 +676,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         ថ្មី
       </button>
+      <button class="newbtn leavebtn" id="leaveTop" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>លិខិតសម្រាកពេទ្យ</button>
     </div>
     <div class="plist" id="plist"></div>
   </div>
@@ -1327,7 +1329,6 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       '</div></div>'+
       '<div class="phead-actions">'+
         '<button class="btn btn-primary" id="newVisit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> ពិនិត្យថ្មី</button>'+
-        '<button class="btn btn-ghost" id="leaveLetter" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> លិខិតសម្រាកពេទ្យ</button>'+
         '<button class="btn btn-ghost" id="editPatient"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> កែព័ត៌មាន</button>'+
         '<button class="btn btn-danger" id="delPatient"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg> លុប</button>'+
       '</div></div>';
@@ -1343,7 +1344,6 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     var bb=document.getElementById("backBtn");if(bb)bb.onclick=function(){selId=null;view="list";render();};
     document.getElementById("newVisit").onclick=function(){startNewVisit(p.id);};
     document.getElementById("editPatient").onclick=function(){startEditPatient(p.id);};
-    document.getElementById("leaveLetter").onclick=function(){openLeaveLetter(p);};
     document.getElementById("delPatient").onclick=function(){confirmDeletePatient(p);};
     bindVisitCards(p);
     if(p.photo){var av=mainEl.querySelector(".phead .avatar");
@@ -2293,6 +2293,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
 
   /* ---------- global events ---------- */
   document.getElementById("newPatientBtn").onclick=startNewPatient;
+  document.getElementById("leaveTop").onclick=function(){openLeaveLetter({name:"",age:"",sex:""});};
   document.getElementById("settingsBtn").onclick=openSettings;
   document.getElementById("syncBtn").onclick=function(){syncNow(false);};
   document.getElementById("lunarTxt").onclick=function(){var p=phnomParts();lunarCal(+p.year,+p.month);};
