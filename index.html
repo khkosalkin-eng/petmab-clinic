@@ -1482,33 +1482,6 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
         function(){fallbackCopy(text);});
     } else fallbackCopy(text);
   }
-  /* PDF of the A4 sheet: the sheet is drawn by the browser (so Khmer is right), then placed in an A4 PDF */
-  var H2C_URL="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",JSPDF_URL="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js";
-  var _scriptP={};
-  function loadScriptOnce(url){
-    return _scriptP[url]||(_scriptP[url]=new Promise(function(res,rej){
-      var sc=document.createElement("script");sc.src=url;sc.onload=res;
-      sc.onerror=function(){delete _scriptP[url];rej(new Error("load "+url));};document.head.appendChild(sc);}));
-  }
-  function sheetToPdfBlob(sheetEl){
-    return Promise.all([loadScriptOnce(H2C_URL),loadScriptOnce(JSPDF_URL)]).then(function(){
-      var box=document.createElement("div");
-      box.style.cssText="position:fixed;left:-10000px;top:0;width:210mm;background:#fff";
-      var clone=sheetEl.cloneNode(true);
-      clone.style.cssText="width:210mm;max-width:none;margin:0;box-shadow:none";
-      box.appendChild(clone);document.body.appendChild(box);
-      return (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){
-        return window.html2canvas(clone,{scale:2,backgroundColor:"#ffffff",useCORS:true});
-      }).then(function(canvas){
-        document.body.removeChild(box);
-        var pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
-        var w=210,h=canvas.height/canvas.width*w,pages=Math.max(1,Math.ceil(h/297-0.02));
-        var img=canvas.toDataURL("image/jpeg",0.92);
-        for(var i=0;i<pages;i++){if(i)pdf.addPage();pdf.addImage(img,"JPEG",0,-i*297,w,h);}
-        return pdf.output("blob");
-      }).catch(function(e){if(box.parentNode)box.parentNode.removeChild(box);throw e;});
-    });
-  }
   function openPrintSheet(p,v){
     var vt=v.vitals||{},ex=v.exam||{},tr=v.treatment||{};
     var bmi=vt.bmi!=null?vt.bmi:calcBMI(vt.weight,vt.height);
@@ -1562,21 +1535,14 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     var chromeUrl="intent://"+location.host+location.pathname+location.search+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
     root.innerHTML='<div class="print-overlay"><div class="print-bar">'+
       '<div class="phint">'+(isSamsung?'Samsung Internet ព្រីនមិនបានទេ សូមចុច <b>បើកក្នុង Chrome</b> ដើម្បីបោះពុម្ពបានល្អ':'ចុច <b>បោះពុម្ព</b> ដើម្បីបើកផ្ទាំងជ្រើសម៉ាស៊ីនព្រីន (A4)')+'</div>'+
-      '<div class="print-btns">'+(isSamsung?'<a id="printChrome" class="chromebtn" href="'+chromeUrl+'">បើកក្នុង Chrome</a>':'')+'<button type="button" id="printGo" class="go">បោះពុម្ព</button><button type="button" id="printPdf">PDF</button><button type="button" id="printClose">បិទ</button></div></div>'+
+      '<div class="print-btns">'+(isSamsung?'<a id="printChrome" class="chromebtn" href="'+chromeUrl+'">បើកក្នុង Chrome</a>':'')+'<button type="button" id="printGo" class="go">បោះពុម្ព</button></div></div>'+
       '<div class="sheet-page">'+sheet+'</div></div>';
-    document.getElementById("printClose").onclick=function(){root.innerHTML="";};
-    var _pd=document.getElementById("printDo");if(_pd)_pd.onclick=function(){window.print();};
     var sheetEl=root.querySelector(".sheet-page");
-    var pdfP=null;
-    function pdfReady(){if(!pdfP)pdfP=sheetToPdfBlob(sheetEl);return pdfP;}
-    pdfReady().catch(function(){});  /* start building the PDF now so the share button can use it at once */
-    var pdfName="ការពិនិត្យ-"+(p.code||"")+"-"+(v.date||"")+".pdf";
     /* a clean page that holds only the A4 sheet */
     function sheetDoc(auto){
-      var page=sheetEl;
       var css=[].map.call(document.querySelectorAll("style"),function(x){return x.textContent;}).join("\n");
       var links=[].map.call(document.querySelectorAll("link[rel=stylesheet]"),function(l){return '<link rel="stylesheet" href="'+l.href+'">';}).join("");
-      return '<!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>បោះពុម្ព</title>'+links+'<style>'+css+'\nbody{margin:0;background:#fff}.sheet-page{box-shadow:none;margin:0 auto;max-width:none}</style></head><body>'+page.outerHTML+(auto?'<script>window.addEventListener("load",function(){setTimeout(function(){window.print();},700);});<\/script>':'')+'</body></html>';
+      return '<!doctype html><html lang="km"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>បោះពុម្ព</title>'+links+'<style>'+css+'\nbody{margin:0;background:#fff}.sheet-page{box-shadow:none;margin:0 auto;max-width:none}</style></head><body>'+sheetEl.outerHTML+(auto?'<script>window.addEventListener("load",function(){setTimeout(function(){window.print();},700);});<\/script>':'')+'</body></html>';
     }
     /* hidden frame prepared in advance: the tap prints it at once, so the phone's own print screen opens straight away */
     var printFrame=document.createElement("iframe");
@@ -1584,6 +1550,16 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     printFrame.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none";
     printFrame.srcdoc=sheetDoc(false);
     root.appendChild(printFrame);
+    /* no Close button: after printing the sheet goes away by itself, and the phone's Back button also closes it */
+    var closed=false,hist=false;
+    try{history.pushState({printSheet:1},"");hist=true;}catch(e){}
+    function hideSheet(){var ov=root.querySelector(".print-overlay");if(ov)ov.style.display="none";}
+    function onPop(){if(closed)return;closed=true;window.removeEventListener("popstate",onPop);hideSheet();}
+    function endSheet(){
+      if(closed)return;closed=true;window.removeEventListener("popstate",onPop);hideSheet();
+      if(hist&&history.state&&history.state.printSheet){try{history.back();}catch(e){}}
+    }
+    window.addEventListener("popstate",onPop);
     /* fallback: the same clean page in a new tab that prints itself */
     function legacyPrint(){
       var opened=null;
@@ -1593,13 +1569,10 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       if(framed)toast("បើមិនឃើញផ្ទាំងបោះពុម្ព សូមបើកគេហទំព័រក្នុង browser ផ្ទាល់ (khkosalkin-eng.github.io/petmab-clinic) រួចចុចបោះពុម្ពម្ដងទៀត");
     }
     document.getElementById("printGo").onclick=function(){
-      try{printFrame.contentWindow.focus();printFrame.contentWindow.print();}catch(e){legacyPrint();}
-    };
-    document.getElementById("printPdf").onclick=function(){
-      pdfReady().then(function(blob){
-        var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=pdfName;document.body.appendChild(a);a.click();
-        setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a);},1000);
-      }).catch(function(){toast("បង្កើត PDF មិនបាន សូមព្យាយាមម្ដងទៀត",true);});
+      var ok=true;
+      try{printFrame.contentWindow.focus();printFrame.contentWindow.print();}catch(e){ok=false;legacyPrint();}
+      /* back to the website at once; Samsung Internet cannot print, so keep the sheet there with its Chrome button */
+      if(ok&&!isSamsung)endSheet();
     };
     root.querySelector(".print-overlay").scrollTop=0;
   }
