@@ -624,6 +624,9 @@
   .auth-scene.many .as-ic,.auth-scene.many .as-pill{height:7cqw}.auth-scene.many .as-ic{width:7cqw}
   .auth-scene.many .as-panel .as-pill input{font-size:2.6cqw}.auth-scene.many .as-panel .auth-form{gap:1.4cqw}.auth-scene.many .as-panel .auth-form .btn{height:7.6cqw;font-size:3.3cqw}.auth-scene.many .as-title{font-size:3.2cqw;margin-bottom:.8cqw}
   @media(prefers-reduced-motion:reduce){.auth-scene{animation:none}}
+  /* the login picture fills the phone width and sits exactly in the middle (no overlay padding around it) */
+  .boot:has(.auth-scene){padding:0;place-items:center}
+  .auth-scene{max-width:100%;margin:auto}
 </style>
 </head>
 <body>
