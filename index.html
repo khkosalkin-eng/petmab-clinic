@@ -357,7 +357,6 @@
   .sheet-doctype{font-size:13px;font-weight:700;border:1px solid #141414;border-radius:6px;padding:4px 10px;white-space:nowrap}
   .sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 22px;margin-bottom:6px}
   .sheet-grid div span{color:#555}
-  .sheet-photo{float:right;width:26mm;height:30mm;object-fit:cover;border:1px solid #999;border-radius:3px;margin:0 0 6px 10px}
   .sheet-sec{margin-top:13px;break-inside:avoid}
   .sheet-sec h4{font-size:12.5px;margin:0 0 5px;text-transform:uppercase;letter-spacing:.03em;
     border-bottom:1px solid #bbb;padding-bottom:3px;color:#222}
@@ -3831,7 +3830,6 @@ var qrcode = function() {
           '<div class="sheet-sub">ប្រព័ន្ធកំណត់ត្រាអ្នកជំងឺ</div></div>'+
         '<div class="sheet-doctype">ទម្រង់ពិនិត្យ និងព្យាបាល</div>'+
       '</div>'+
-      (p.photo?'<img class="sheet-photo" src="'+esc(p.photo)+'" alt="">':'')+
       '<div class="sheet-grid">'+
         '<div><span>ឈ្មោះ៖ </span><b>'+esc(p.name||"")+'</b></div>'+
         '<div><span>លេខ៖ </span>'+esc(p.code||"")+'</div>'+
