@@ -538,6 +538,7 @@
   .print-btns{display:flex;gap:.5rem;flex:none}
   .print-bar button.go{background:var(--brand);color:var(--accent-fg);font-weight:700}
   @media(max-width:859px){.print-bar{flex-wrap:wrap}.print-bar button{min-height:44px;padding:.45rem 1rem}}
+  .print-bar a.chromebtn{display:inline-flex;align-items:center;min-height:44px;padding:.45rem 1rem;border-radius:8px;background:var(--brand);color:var(--accent-fg);font-family:var(--kh);font-weight:700;font-size:.85rem;text-decoration:none}
   .ib-lunar{-webkit-appearance:none;appearance:none;display:inline-block;height:auto;line-height:1.45;margin:0;vertical-align:middle;background:none;border:1px solid transparent;font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;padding:.12rem .45rem;border-radius:8px}
   .ib-lunar:hover{background:var(--surface-2);border-color:var(--border)}
   .lc-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem}
@@ -1556,9 +1557,12 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
         '<div class="sheet-sign">ហត្ថលេខា និងឈ្មោះអ្នកពិនិត្យ<div class="line">&nbsp;</div></div>'+
       '</div>';
     var root=document.getElementById("printRoot");
+    /* Samsung Internet cannot print web pages: offer to open the same page in Chrome, where printing works */
+    var isSamsung=/SamsungBrowser/i.test(navigator.userAgent);
+    var chromeUrl="intent://"+location.host+location.pathname+location.search+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
     root.innerHTML='<div class="print-overlay"><div class="print-bar">'+
-      '<div class="phint">ចុច <b>បោះពុម្ព</b> ដើម្បីបើកផ្ទាំងជ្រើសម៉ាស៊ីនព្រីន (A4)។ បើមិនលេច ចុច <b>ចែករំលែក</b> រួចជ្រើស <b>Print</b></div>'+
-      '<div class="print-btns"><button type="button" id="printGo" class="go">បោះពុម្ព</button><button type="button" id="printShare">ចែករំលែក</button><button type="button" id="printPdf">PDF</button><button type="button" id="printClose">បិទ</button></div></div>'+
+      '<div class="phint">'+(isSamsung?'Samsung Internet ព្រីនមិនបានទេ សូមចុច <b>បើកក្នុង Chrome</b> ដើម្បីបោះពុម្ពបានល្អ':'ចុច <b>បោះពុម្ព</b> ដើម្បីបើកផ្ទាំងជ្រើសម៉ាស៊ីនព្រីន (A4)។ បើមិនលេច ចុច <b>ចែករំលែក</b> រួចជ្រើស <b>Print</b>')+'</div>'+
+      '<div class="print-btns">'+(isSamsung?'<a id="printChrome" class="chromebtn" href="'+chromeUrl+'">បើកក្នុង Chrome</a>':'')+'<button type="button" id="printGo" class="go">បោះពុម្ព</button><button type="button" id="printShare">ចែករំលែក</button><button type="button" id="printPdf">PDF</button><button type="button" id="printClose">បិទ</button></div></div>'+
       '<div class="sheet-page">'+sheet+'</div></div>';
     document.getElementById("printClose").onclick=function(){root.innerHTML="";};
     var _pd=document.getElementById("printDo");if(_pd)_pd.onclick=function(){window.print();};
