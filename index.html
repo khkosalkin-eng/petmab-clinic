@@ -1561,8 +1561,8 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     var isSamsung=/SamsungBrowser/i.test(navigator.userAgent);
     var chromeUrl="intent://"+location.host+location.pathname+location.search+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(location.href)+";end";
     root.innerHTML='<div class="print-overlay"><div class="print-bar">'+
-      '<div class="phint">'+(isSamsung?'Samsung Internet ព្រីនមិនបានទេ សូមចុច <b>បើកក្នុង Chrome</b> ដើម្បីបោះពុម្ពបានល្អ':'ចុច <b>បោះពុម្ព</b> ដើម្បីបើកផ្ទាំងជ្រើសម៉ាស៊ីនព្រីន (A4)។ បើមិនលេច ចុច <b>ចែករំលែក</b> រួចជ្រើស <b>Print</b>')+'</div>'+
-      '<div class="print-btns">'+(isSamsung?'<a id="printChrome" class="chromebtn" href="'+chromeUrl+'">បើកក្នុង Chrome</a>':'')+'<button type="button" id="printGo" class="go">បោះពុម្ព</button><button type="button" id="printShare">ចែករំលែក</button><button type="button" id="printPdf">PDF</button><button type="button" id="printClose">បិទ</button></div></div>'+
+      '<div class="phint">'+(isSamsung?'Samsung Internet ព្រីនមិនបានទេ សូមចុច <b>បើកក្នុង Chrome</b> ដើម្បីបោះពុម្ពបានល្អ':'ចុច <b>បោះពុម្ព</b> ដើម្បីបើកផ្ទាំងជ្រើសម៉ាស៊ីនព្រីន (A4)')+'</div>'+
+      '<div class="print-btns">'+(isSamsung?'<a id="printChrome" class="chromebtn" href="'+chromeUrl+'">បើកក្នុង Chrome</a>':'')+'<button type="button" id="printGo" class="go">បោះពុម្ព</button><button type="button" id="printPdf">PDF</button><button type="button" id="printClose">បិទ</button></div></div>'+
       '<div class="sheet-page">'+sheet+'</div></div>';
     document.getElementById("printClose").onclick=function(){root.innerHTML="";};
     var _pd=document.getElementById("printDo");if(_pd)_pd.onclick=function(){window.print();};
@@ -1594,14 +1594,6 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     }
     document.getElementById("printGo").onclick=function(){
       try{printFrame.contentWindow.focus();printFrame.contentWindow.print();}catch(e){legacyPrint();}
-    };
-    function canSharePdf(){try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"],{type:"application/pdf"})],"a.pdf",{type:"application/pdf"})]}));}catch(e){return false;}}
-    /* share the A4 PDF: the share sheet has "Print", which opens the phone's print screen with the PDF */
-    document.getElementById("printShare").onclick=function(){
-      if(!canSharePdf()){toast("ឧបករណ៍នេះមិនអាចចែករំលែកឯកសារបានទេ សូមប្រើ «បោះពុម្ព» ឬ «PDF»",true);return;}
-      pdfReady().then(function(blob){
-        return navigator.share({files:[new File([blob],pdfName,{type:"application/pdf"})],title:"ឯកសារពិនិត្យ"});
-      }).catch(function(e){if(e&&e.name==="AbortError")return;toast("ចែករំលែកមិនបាន សូមប្រើ «PDF» ឬ «បោះពុម្ព»",true);});
     };
     document.getElementById("printPdf").onclick=function(){
       pdfReady().then(function(blob){
