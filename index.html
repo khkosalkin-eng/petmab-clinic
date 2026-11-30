@@ -542,6 +542,10 @@
   .print-overlay .sheet-fit{margin:12px auto;overflow:hidden}
   .print-overlay .sheet-scale{width:210mm;transform-origin:top left}
   .print-overlay .sheet-page{margin:0;width:210mm;max-width:none}
+  /* blood pressure: both numbers in one box */
+  .field.col-bp{grid-column:span 2}
+  .bp-in input{flex:1;min-width:0;text-align:center}
+  .bp-slash{flex:none;color:var(--muted);font-weight:700;font-size:1.25rem}
   .ib-lunar{-webkit-appearance:none;appearance:none;display:inline-block;height:auto;line-height:1.45;margin:0;vertical-align:middle;background:none;border:1px solid transparent;font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;padding:.12rem .45rem;border-radius:8px}
   .ib-lunar:hover{background:var(--surface-2);border-color:var(--border)}
   .lc-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem}
@@ -1765,8 +1769,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     h+='<div class="form-card"><h3>សញ្ញាជីវិត (WHO)</h3>'+
       '<p class="hint">បំពេញម្ដងមួយៗ — ប្រអប់បន្ទាប់លេចឡើងដោយស្វ័យប្រវត្តិ។ ពណ៌ព្រមានបង្ហាញពេលតម្លៃខុសពីស្តង់ដារ។</p>'+
       '<div class="grid g3" id="vitGrid">'+
-        vfield("sys","សម្ពាធឈាម (ស៊ីស្តូល)",vt.sys,"mmHg","number",null,0)+
-        vfield("dia","សម្ពាធឈាម (ដ្យាស្តូល)",vt.dia,"mmHg","number",null,0)+
+        bpField(vt.sys,vt.dia,0)+
         vfield("temp","សីតុណ្ហភាព",vt.temp,"°C","number","0.1",1)+
         vfield("pulse","ជីពចរ",vt.pulse,"bpm","number",null,2)+
         vfield("rr","ចង្វាក់ដង្ហើម",vt.rr,"/នាទី","number",null,3)+
@@ -1837,6 +1840,8 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       var inp=document.getElementById("v_"+id);if(inp)inp.addEventListener("input",onVital);});});
     var _gt=document.getElementById("v_glut");if(_gt)_gt.addEventListener("change",updateVitalFeedback);
     applyReveal();updateVitalFeedback();
+    var _sysI=document.getElementById("v_sys"),_diaI=document.getElementById("v_dia");
+    if(_sysI&&_diaI)_sysI.addEventListener("input",function(){if(String(_sysI.value).length>=3){_diaI.focus();if(_diaI.select)_diaI.select();}});
   }
   /* generic searchable combobox (used for ICD-10 and drugs) */
   function setupCombo(input,listEl,data,getText,getBadge,getSearch,onPick,emptyLabel,openAll){
@@ -1886,6 +1891,13 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       "រក្សាទុករោគវិនិច្ឆ័យ");
   }
 
+  /* blood pressure in one place, like 120/65 (systolic / diastolic) */
+  function bpField(sys,dia,g){
+    return '<div class="field col-bp" data-g="'+g+'"><label for="v_sys">សម្ពាធឈាម (ស៊ីស្តូល / ដ្យាស្តូល) <span class="flag-badge" id="flag_sys"></span></label>'+
+      '<div class="unit-in bp-in"><input id="v_sys" type="number" inputmode="numeric" placeholder="120" aria-label="ស៊ីស្តូល" value="'+esc(sys)+'">'+
+      '<span class="bp-slash">/</span>'+
+      '<input id="v_dia" type="number" inputmode="numeric" placeholder="65" aria-label="ដ្យាស្តូល" value="'+esc(dia)+'"><span class="u">mmHg</span></div></div>';
+  }
   function vfield(id,label,val,unit,type,step,g){
     return '<div class="field"'+(g!=null?' data-g="'+g+'"':'')+'><label for="v_'+id+'">'+label+' <span class="flag-badge" id="flag_'+id+'"></span></label>'+
       '<div class="unit-in"><input id="v_'+id+'" type="'+(type||"text")+'"'+(step?' step="'+step+'"':'')+' inputmode="decimal" value="'+esc(val)+'"><span class="u">'+unit+'</span></div></div>';
