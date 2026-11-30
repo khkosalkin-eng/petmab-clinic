@@ -1198,11 +1198,11 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       _ac=_ac||new (window.AudioContext||window.webkitAudioContext)();
       if(_ac.state==="suspended")_ac.resume();
       var t0=_ac.currentTime;
-      var seq=kind==="ok"?[[660,0],[880,.09],[1175,.18]]:kind==="err"?[[220,0],[165,.1]]:kind==="tap"?[[520,0]]:[[780,0]];
+      var seq=kind==="ok"?[[660,0],[880,.09],[1175,.18]]:kind==="err"?[[220,0],[165,.1]]:kind==="pop"?[[1400,0],[700,.012]]:kind==="tap"?[[520,0]]:[[780,0]];
       seq.forEach(function(n){
         var o=_ac.createOscillator(),g=_ac.createGain();
         o.type=kind==="err"?"sawtooth":"sine";o.frequency.value=n[0];
-        var st=t0+n[1],dur=kind==="ok"?.16:.07;
+        var st=t0+n[1],dur=kind==="ok"?.16:kind==="pop"?.04:.07;
         g.gain.setValueAtTime(0.0001,st);g.gain.exponentialRampToValueAtTime(kind==="err"?.05:.08,st+.01);
         g.gain.exponentialRampToValueAtTime(0.0001,st+dur);
         o.connect(g);g.connect(_ac.destination);o.start(st);o.stop(st+dur+.02);
@@ -1211,6 +1211,9 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
   }
   /* every press anywhere makes a sound: buttons "click", list items and everything else a softer "tap" */
   document.addEventListener("pointerdown",function(e){
+    /* typing boxes and tick boxes: a short "pop" */
+    var bx=e.target&&e.target.closest?e.target.closest("input,textarea"):null;
+    if(bx){if(!bx.disabled)sfx("pop");return;}
     var el=e.target&&e.target.closest?e.target.closest("button,.btn,.ai-fab,#homeFab,label.btn,select,a"):null;
     if(el&&el.disabled)return;
     sfx(el?"click":"tap");
