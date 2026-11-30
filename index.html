@@ -546,7 +546,9 @@
   .bp-in input{flex:1;min-width:0;text-align:center;padding-left:.25rem;padding-right:.25rem}
   #vitGrid{display:flex;flex-wrap:wrap;gap:.7rem .8rem}
   #vitGrid>.field{flex:0 0 auto;width:7.4rem;max-width:100%}
-  #vitGrid>.field:has(#v_sys){width:8.8rem}
+  #vitGrid>.field:has(#v_sys){width:10.6rem}
+  #vitGrid>.field>label{white-space:nowrap}
+  #vitGrid .bp-in .u{border-left:none}
   #vitGrid>.field:has(#v_rr){width:8.4rem}
   #vitGrid>.field:has(#v_glu){width:11.2rem}
   #vitGrid>.field:has(#bmiOut){width:auto;min-width:7.4rem}
@@ -1905,10 +1907,10 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
 
   /* blood pressure in one place, like 120/65 (systolic / diastolic) */
   function bpField(sys,dia,g){
-    return '<div class="field col-bp" data-g="'+g+'"><label for="v_sys">សម្ពាធឈាម (mmHg) <span class="flag-badge" id="flag_sys"></span></label>'+
+    return '<div class="field col-bp" data-g="'+g+'"><label for="v_sys">សម្ពាធឈាម <span class="flag-badge" id="flag_sys"></span></label>'+
       '<div class="unit-in bp-in"><input id="v_sys" type="number" step="any" inputmode="decimal" placeholder="120" aria-label="ស៊ីស្តូល" value="'+esc(sys)+'">'+
       '<span class="bp-slash">/</span>'+
-      '<input id="v_dia" type="number" step="any" inputmode="decimal" placeholder="65" aria-label="ដ្យាស្តូល" value="'+esc(dia)+'"></div></div>';
+      '<input id="v_dia" type="number" step="any" inputmode="decimal" placeholder="65" aria-label="ដ្យាស្តូល" value="'+esc(dia)+'"><span class="u">mmHg</span></div></div>';
   }
   function vfield(id,label,val,unit,type,step,g){
     return '<div class="field"'+(g!=null?' data-g="'+g+'"':'')+'><label for="v_'+id+'">'+label+' <span class="flag-badge" id="flag_'+id+'"></span></label>'+
