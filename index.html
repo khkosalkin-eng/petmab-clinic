@@ -542,6 +542,16 @@
   .print-overlay .sheet-fit{margin:12px auto;overflow:hidden}
   .print-overlay .sheet-scale{width:210mm;transform-origin:top left}
   .print-overlay .sheet-page{margin:0;width:210mm;max-width:none}
+  /* visit form sections as steps (phones) */
+  @media(max-width:859px){
+    .fsec-h{display:flex;align-items:center;gap:.5rem;cursor:pointer;min-height:44px}
+    .fsec-h::after{content:"";order:3;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-135deg);transition:transform .2s;margin-left:.2rem;flex:none}
+    .fsec.collapsed .fsec-h::after{transform:rotate(45deg)}
+    .fsec-sum{margin-left:auto;order:2;font-size:.78rem;font-weight:500;color:var(--muted);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .fsec.collapsed > :not(h3){display:none!important}
+    .fsec-next{width:100%;justify-content:center;margin-top:.9rem}
+  }
+  @media(min-width:860px){.fsec-next{display:none}}
   .ib-lunar{-webkit-appearance:none;appearance:none;display:inline-block;height:auto;line-height:1.45;margin:0;vertical-align:middle;background:none;border:1px solid transparent;font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;padding:.12rem .45rem;border-radius:8px}
   .ib-lunar:hover{background:var(--surface-2);border-color:var(--border)}
   .lc-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.8rem}
@@ -1747,6 +1757,46 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
     if(!draft.treatment.meds||!draft.treatment.meds.length)draft.treatment.meds=[newMed()];
     view="visitform";render();mainEl.scrollTop=0;}
 
+  /* visit form on phones: the three sections (vital signs, exam, treatment) work like steps. One is open at a time,
+     a collapsed header shows a short summary, and Next opens the following section. On desktop everything stays open. */
+  function initFormSections(){
+    var phone=window.matchMedia("(max-width:859px)").matches;
+    var secs=[].filter.call(mainEl.querySelectorAll(".form-card"),function(c){return c.querySelector(":scope > h3");});
+    if(!secs.length)return;
+    function val(id){var e=document.getElementById(id);return e?String(e.value||"").trim():"";}
+    function summaries(){
+      var vit=["v_sys","v_dia","v_temp","v_pulse","v_rr","v_spo2","v_weight","v_height","v_glu"].filter(function(id){return val(id)!=="";}).length;
+      var meds=[].filter.call(mainEl.querySelectorAll(".med-name"),function(i){return i.value.trim()!=="";}).length;
+      var ex=val("e_diagnosis")||val("e_complaint");
+      var txt=[vit?"បំពេញ "+vit:"",ex.slice(0,22),meds?meds+" ថ្នាំ":""];
+      secs.forEach(function(c,i){var sm=c.querySelector(".fsec-sum");if(sm)sm.textContent=txt[i]||"";});
+    }
+    function openOnly(c){
+      secs.forEach(function(o){var on=(o===c);o.classList.toggle("collapsed",!on);o.querySelector(".fsec-h").setAttribute("aria-expanded",on?"true":"false");});
+      if(c)c.scrollIntoView({block:"start",behavior:"smooth"});
+    }
+    secs.forEach(function(c,i){
+      c.classList.add("fsec");
+      var h=c.querySelector(":scope > h3");h.classList.add("fsec-h");h.setAttribute("role","button");h.setAttribute("tabindex","0");
+      var sm=document.createElement("span");sm.className="fsec-sum";h.appendChild(sm);
+      function toggle(){if(!phone)return;if(c.classList.contains("collapsed"))openOnly(c);else{c.classList.add("collapsed");h.setAttribute("aria-expanded","false");}}
+      h.onclick=toggle;
+      h.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}};
+      if(i<secs.length-1){
+        var nb=document.createElement("button");nb.type="button";nb.className="btn btn-ghost fsec-next";nb.textContent="បន្ទាប់ →";
+        nb.onclick=function(){openOnly(secs[i+1]);};c.appendChild(nb);
+      }
+    });
+    if(phone){secs.forEach(function(c,i){c.querySelector(".fsec-h").setAttribute("aria-expanded",i===0?"true":"false");if(i>0)c.classList.add("collapsed");});}
+    var wrap=mainEl.querySelector(".wrap")||mainEl;
+    wrap.addEventListener("input",function(){setTimeout(summaries,0);});
+    wrap.addEventListener("change",function(){setTimeout(summaries,0);});
+    wrap.addEventListener("click",function(){setTimeout(summaries,0);});
+    /* saving shows every section first, so nothing is hidden if a message appears */
+    var sv=document.getElementById("saveVisit");
+    if(sv)sv.addEventListener("click",function(){secs.forEach(function(c){c.classList.remove("collapsed");});},true);
+    summaries();
+  }
   function renderVisitForm(){
     var d=draft, vt=d.vitals, ex=d.exam, tr=d.treatment;
     var p=patientById(d._pid);
@@ -1837,6 +1887,7 @@ var BRAND="ពេទ្យម៉ាប់-KIN KOSAL";
       var inp=document.getElementById("v_"+id);if(inp)inp.addEventListener("input",onVital);});});
     var _gt=document.getElementById("v_glut");if(_gt)_gt.addEventListener("change",updateVitalFeedback);
     applyReveal();updateVitalFeedback();
+    initFormSections();
   }
   /* generic searchable combobox (used for ICD-10 and drugs) */
   function setupCombo(input,listEl,data,getText,getBadge,getSearch,onPick,emptyLabel,openAll){
