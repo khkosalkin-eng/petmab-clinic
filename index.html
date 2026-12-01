@@ -3763,7 +3763,7 @@ var qrcode = function() {
   }
 
   /* ---------- patient list ---------- */
-  /* today's queue: visits dated today. Numbers count up from the bottom (bottom = 1, top = the highest); the latest examined/edited is on top;
+  /* today's queue: visits dated today. Number = order of arrival (fixed, does not change); the latest examined/edited is on top;
      restored patients keep their time stamps, so they return to their old place */
   function queueHtml(){
     var today=todayISO(),items=[];
@@ -3773,8 +3773,8 @@ var qrcode = function() {
     var byArrival=items.slice().sort(function(a,b){return key(a)<key(b)?-1:key(a)>key(b)?1:0;});
     byArrival.forEach(function(x,i){x.no=i+1;});
     var show=items.slice().sort(function(a,b){var x=a.v.sAt||key(a),y=b.v.sAt||key(b);return x<y?1:x>y?-1:0;});
-    var rows=show.map(function(x,i){var t=x.v.sAt?new Date(x.v.sAt):null;
-      return '<div class="qitem" data-pid="'+esc(x.p.id)+'"><span class="qno">'+(show.length-i)+'</span><b>'+esc(x.p.name||"គ្មានឈ្មោះ")+'</b>'+
+    var rows=show.map(function(x){var t=x.v.sAt?new Date(x.v.sAt):null;
+      return '<div class="qitem" data-pid="'+esc(x.p.id)+'"><span class="qno">'+x.no+'</span><b>'+esc(x.p.name||"គ្មានឈ្មោះ")+'</b>'+
         '<span class="qtime">'+(t?esc(khTime(t.getHours()+":"+String(t.getMinutes()).padStart(2,"0"))):"")+'</span></div>';}).join("");
     return '<div class="sec-title">ថ្ងៃនេះ ('+items.length+')</div><div class="qlist">'+rows+'</div>';
   }
