@@ -3558,7 +3558,7 @@ var qrcode = function() {
   var SYMPTOMS=["ក្ដៅខ្លួន","ក្អក","ឈឺក្បាល","ឈឺបំពង់ក","ហៀរសំបោរ","ក្អួត","រាគ","ឈឺពោះ","វិលមុខ","ឈឺទ្រូង","ហត់ ដកដង្ហើមខ្លី","ឈឺខ្នង","ឈឺសន្លាក់","កន្ទួលរមាស់","អស់កម្លាំង"];
   /* Khmer digits (០-៩) -> Western digits (0-9) */
   function toWesternDigits(v){return String(v==null?"":v).replace(/[\u17E0-\u17E9]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x17E0+48);});}
-  function num(v){v=parseFloat(v);return isNaN(v)?null:v;}
+  function num(v){v=parseFloat(toWesternDigits(v));return isNaN(v)?null:v;}
   /* BP accepts mmHg (120/65) or cmHg (12/6.5): values up to 30 are x10 */
   function bpS(v){var n=bpN(v);return n==null?String(v||"").trim():String(n);}
   function bpN(v){var n=num(v);if(n==null)return null;return n>0&&n<=30?Math.round(n*10):n;}
@@ -4260,7 +4260,7 @@ var qrcode = function() {
         '<div class="field" data-g="6"><label>BMI (គណនាស្វ័យប្រវត្តិ)</label>'+
           '<div style="padding:.5rem .1rem"><span class="bmi-out" id="bmiOut">—</span> <span id="bmiFlag"></span></div></div>'+
         '<div class="field" data-g="7"><label for="v_glu">ជាតិស្ករក្នុងឈាម <span class="flag-badge" id="flag_glu"></span></label>'+
-          '<div class="unit-in"><input id="v_glu" type="number" step="0.1" inputmode="decimal" value="'+esc(vt.glu||"")+'"><span class="u">mmol/L</span></div>'+
+          '<div class="unit-in"><input id="v_glu" type="text" inputmode="decimal" value="'+esc(vt.glu||"")+'"><span class="u">mmol/L</span></div>'+
           '<select id="v_glut" style="margin-top:.35rem">'+["មុនបាយ","ក្រោយបាយ","ចៃដន្យ"].map(function(o){return '<option value="'+o+'"'+((vt.gluT||"មុនបាយ")===o?' selected':'')+'>'+(o==="មុនបាយ"?"មុនបាយ (ទទេពោះ)":o==="ក្រោយបាយ"?"ក្រោយបាយ ២ម៉ោង":"ពេលណាក៏បាន")+'</option>';}).join('')+'</select></div>'+
       '</div>'+
       '<div class="ref-note" id="vitalSummary"></div>'+
@@ -4336,6 +4336,7 @@ var qrcode = function() {
       var inp=document.getElementById("v_"+id);if(inp)inp.addEventListener("input",onVital);});});
     var _gt=document.getElementById("v_glut");if(_gt)_gt.addEventListener("change",updateVitalFeedback);
     applyReveal();updateVitalFeedback();
+    Array.prototype.forEach.call(document.querySelectorAll("#vitGrid input"),function(el){el.addEventListener("blur",function(){var w=toWesternDigits(el.value);if(w!==el.value){el.value=w;updateVitalFeedback();}});});
     var _sysI=document.getElementById("v_sys"),_diaI=document.getElementById("v_dia");
     if(_sysI&&_diaI)_sysI.addEventListener("input",function(){if(String(_sysI.value).length>=3){_diaI.focus();if(_diaI.select)_diaI.select();}});
     [_sysI,_diaI].forEach(function(el){if(el)el.addEventListener("blur",function(){var n=bpN(el.value);if(n!=null&&String(n)!==el.value){el.value=n;updateVitalFeedback();}});});
@@ -4391,13 +4392,13 @@ var qrcode = function() {
   /* blood pressure in one place, like 120/65 (systolic / diastolic) */
   function bpField(sys,dia,g){
     return '<div class="field col-bp" data-g="'+g+'"><label for="v_sys">សម្ពាធឈាម <span class="flag-badge" id="flag_sys"></span></label>'+
-      '<div class="unit-in bp-in"><input id="v_sys" type="number" step="any" inputmode="decimal" placeholder="120" aria-label="ស៊ីស្តូល" value="'+esc(sys)+'">'+
+      '<div class="unit-in bp-in"><input id="v_sys" type="text" inputmode="decimal" placeholder="120" aria-label="ស៊ីស្តូល" value="'+esc(sys)+'">'+
       '<span class="bp-slash">/</span>'+
-      '<input id="v_dia" type="number" step="any" inputmode="decimal" placeholder="65" aria-label="ដ្យាស្តូល" value="'+esc(dia)+'"><span class="u">mmHg</span></div></div>';
+      '<input id="v_dia" type="text" inputmode="decimal" placeholder="65" aria-label="ដ្យាស្តូល" value="'+esc(dia)+'"><span class="u">mmHg</span></div></div>';
   }
   function vfield(id,label,val,unit,type,step,g){
     return '<div class="field"'+(g!=null?' data-g="'+g+'"':'')+'><label for="v_'+id+'">'+label+' <span class="flag-badge" id="flag_'+id+'"></span></label>'+
-      '<div class="unit-in"><input id="v_'+id+'" type="'+(type||"text")+'"'+(step?' step="'+step+'"':'')+' inputmode="decimal" value="'+esc(val)+'"><span class="u">'+unit+'</span></div></div>';
+      '<div class="unit-in"><input id="v_'+id+'" type="text" inputmode="decimal" value="'+esc(val)+'"><span class="u">'+unit+'</span></div></div>';
   }
   function setFlag(id,flag){
     var el=document.getElementById("flag_"+id);if(!el)return;
@@ -4405,7 +4406,7 @@ var qrcode = function() {
     el.textContent=flag[1];el.className="flag-badge f-"+flag[0];
   }
   function updateVitalFeedback(){
-    var g=function(k){return document.getElementById("v_"+k).value;};
+    var g=function(k){return toWesternDigits(document.getElementById("v_"+k).value);};
     var sys=bpN(g("sys")),dia=bpN(g("dia")),pulse=num(g("pulse")),temp=num(g("temp")),
         rr=num(g("rr")),spo2=num(g("spo2")),w=g("weight"),ht=g("height");
     var bp=flagBP(sys,dia);setFlag("sys",bp);setFlag("dia",bp);
@@ -4561,7 +4562,7 @@ var qrcode = function() {
   }
   async function saveVisitForm(){
     var d=draft,p=patientById(d._pid);if(!p){cancelForm();return;}
-    var g=function(id){var e=document.getElementById(id);return e?e.value.trim():"";};
+    var g=function(id){var e=document.getElementById(id);return e?toWesternDigits(e.value).trim():"";};
     d.date=g("v_date")||todayISO();
     d.time=g("v_time")||"";
     d.vitals={sys:bpS(g("v_sys")),dia:bpS(g("v_dia")),pulse:g("v_pulse"),temp:g("v_temp"),
