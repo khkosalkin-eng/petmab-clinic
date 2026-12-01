@@ -697,6 +697,8 @@
   /* login picture: exactly centred on the screen, both ways, whatever the phone size */
   .boot:has(.auth-scene){padding:0;display:block;overflow:hidden}
   .auth-scene{position:fixed;left:50%;top:50%;translate:-50% -50%;width:min(100vw,calc(100dvh * .7007));max-width:none;margin:0}
+  /* tall phones: the picture covers the whole screen top to bottom (cropped a little at the sides) instead of leaving bands above and below */
+  @media(max-aspect-ratio:7/10){.auth-scene{width:max(100vw,min(calc(100dvh * .709),calc(100vw * 1.65)));border-radius:0}}
 </style>
 </head>
 <body>
