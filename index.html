@@ -4860,6 +4860,7 @@ var qrcode = function() {
           '<div id="u_list"><div style="color:var(--faint);font-size:.85rem">កំពុងផ្ទុក...</div></div>'+
           '<div class="ref-note" style="margin-top:.8rem">ពាក្យសម្ងាត់បង្ហាញទីនេះសម្រាប់ Admin ចាំ។ សូមរក្សាតំណ និងគណនីជាការសម្ងាត់។</div>';
       }
+      if(tab==="backup"&&!isAdmin()){tab="general";}
       if(tab==="backup"){
         return '<p style="color:var(--muted);font-size:.85rem;margin:0 0 .6rem">ចម្លងអត្ថបទខាងក្រោម ទុកជា Backup សុវត្ថិភាព។ «ស្ដារ» នឹងបញ្ចូលទិន្នន័យទាំងនេះទៅ Cloud វិញ (បញ្ចូលថ្មី ឬជំនួសចាស់តាម ID)។</p>'+
           '<div class="field"><label>ទិន្នន័យ (JSON)</label><textarea id="s_data">'+esc(JSON.stringify({clinicName:db.clinicName,patients:db.patients}))+'</textarea></div>'+
@@ -4869,7 +4870,7 @@ var qrcode = function() {
       }
     }
     openModal('<h3>ការកំណត់</h3>'+
-      '<div class="seg"><button data-tab="general" class="on">ទូទៅ</button>'+(isAdmin()?'<button data-tab="users">អ្នកប្រើ</button>':'')+'<button data-tab="backup">Backup</button></div>'+
+      '<div class="seg"><button data-tab="general" class="on">ទូទៅ</button>'+(isAdmin()?'<button data-tab="users">អ្នកប្រើ</button>':'')+(isAdmin()?'<button data-tab="backup">Backup</button>':'')+'</div>'+
       '<div id="setBody">'+body()+'</div>'+
       '<div class="modal-actions"><button class="btn btn-ghost" data-close>បិទ</button>'+
       '<button class="btn btn-primary" id="saveSet">រក្សាទុក</button></div>',
