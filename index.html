@@ -3637,7 +3637,11 @@ var qrcode = function() {
   }
   /* click sounds: short tones made in the browser (no audio files); on/off is remembered on this device */
   var _ac=null;
-  function sfxOn(){try{return localStorage.getItem("sfx")!=="off";}catch(e){return true;}}
+  /* click sound: on by default on phones, off by default on computers (an explicit choice in Settings always wins) */
+  function sfxOn(){
+    try{var st=localStorage.getItem("sfx");if(st==="on"||st==="off")return st==="on";}catch(e){}
+    return !window.matchMedia("(pointer:fine)").matches;
+  }
   function sfx(kind){
     if(!sfxOn())return;
     try{
@@ -3851,12 +3855,24 @@ var qrcode = function() {
     bindVisitCards(p);
     if(p.photo){var av=mainEl.querySelector(".phead .avatar");
       if(av){av.style.cursor="zoom-in";av.setAttribute("title","ចុចដើម្បីពង្រីក");
-        av.onclick=function(){openPhoto(p.photo);};}}
+        av.onclick=function(){openPhoto(p.photo,async function(){
+          var old=p.photo;delete p.photo;
+          try{await supaUpdate(p);setCloud("ok");toast("បានលុបរូប");}
+          catch(e){p.photo=old;setCloud("err");toast("លុបរូបមិនបាន ("+shortErr(e)+")",true);}
+          render();
+        });};}}
   }
-  function openPhoto(src){
+  /* photo viewer; onDelete (optional) removes the photo from the record */
+  function openPhoto(src,onDelete){
     openModal('<div style="text-align:center">'+
       '<img src="'+esc(src)+'" alt="" style="max-width:100%;max-height:68vh;border-radius:12px;display:block;margin:0 auto">'+
-      '<div style="margin-top:.85rem"><button class="btn btn-ghost" data-close>បិទ</button></div></div>');
+      '<div class="modal-actions" style="justify-content:center;margin-top:.85rem">'+
+        (onDelete?'<button class="btn btn-danger" id="photoDel">លុបរូប</button>':'')+
+        '<button class="btn btn-ghost" data-close>បិទ</button></div></div>',
+    function(root){
+      var bd=root.querySelector("#photoDel");
+      if(bd)bd.onclick=function(){if(!confirm("លុបរូបអ្នកជំងឺនេះ?"))return;closeModal();onDelete();};
+    });
   }
 
   function vitTile(lbl,val,unit,flag){
@@ -4201,7 +4217,7 @@ var qrcode = function() {
     var _prev=document.getElementById("photoPrev");
     _prev.style.cursor=draft.photo?"zoom-in":"default";
     if(draft.photo)_prev.title="ចុចដើម្បីពង្រីក";
-    _prev.addEventListener("click",function(){if(draft.photo)openPhoto(draft.photo);});
+    _prev.addEventListener("click",function(){if(draft.photo)openPhoto(draft.photo,function(){draft.photo="";refreshPhoto();});});
     // area + village
     var areaSel=document.getElementById("f_area");
     var villInp=document.getElementById("f_village");
