@@ -3543,6 +3543,8 @@ var qrcode = function() {
 }();
   function qrSvg(text){try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];var q=qrcode(0,'M');q.addData(text,'Byte');q.make();return q.createSvgTag({cellSize:2,margin:0,scalable:true});}catch(e){return '';}}
   var SYMPTOMS=["ក្ដៅខ្លួន","ក្អក","ឈឺក្បាល","ឈឺបំពង់ក","ហៀរសំបោរ","ក្អួត","រាគ","ឈឺពោះ","វិលមុខ","ឈឺទ្រូង","ហត់ ដកដង្ហើមខ្លី","ឈឺខ្នង","ឈឺសន្លាក់","កន្ទួលរមាស់","អស់កម្លាំង"];
+  /* Khmer digits (០-៩) -> Western digits (0-9) */
+  function toWesternDigits(v){return String(v==null?"":v).replace(/[\u17E0-\u17E9]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x17E0+48);});}
   function num(v){v=parseFloat(v);return isNaN(v)?null:v;}
   /* BP accepts mmHg (120/65) or cmHg (12/6.5): values up to 30 are x10 */
   function bpS(v){var n=bpN(v);return n==null?String(v||"").trim():String(n);}
@@ -4115,7 +4117,7 @@ var qrcode = function() {
       '<div class="grid g2">'+
         field("name","ឈ្មោះអ្នកជំងឺ",'<input id="f_name" value="'+esc(d.name)+'" placeholder="ឈ្មោះពេញ" autocomplete="off">',true,"col-full")+
         field("sex","ភេទ",'<select id="f_sex"><option value="">— ជ្រើស —</option><option value="M"'+(d.sex==="M"?" selected":"")+'>ប្រុស</option><option value="F"'+(d.sex==="F"?" selected":"")+'>ស្រី</option></select>')+
-        field("age","អាយុ (ឆ្នាំ)",'<input id="f_age" type="number" min="0" max="130" value="'+esc(d.age)+'" placeholder="ឧ. 34">')+
+        field("age","អាយុ (ឆ្នាំ)",'<input id="f_age" type="text" inputmode="numeric" autocomplete="off" value="'+esc(d.age)+'" placeholder="ឧ. 34">')+
         field("phone","លេខទូរសព្ទ",'<input id="f_phone" type="tel" value="'+esc(d.phone)+'" placeholder="0xx xxx xxx">')+
         field("area","សង្កាត់ / ឃុំ",'<select id="f_area"><option value="">— ជ្រើស —</option>'+AREAS.map(function(a){return '<option value="'+esc(a)+'"'+(d.area===a?" selected":"")+'>'+esc(a)+'</option>';}).join("")+'</select>')+
         '<div class="field col-full"><label for="f_village">ភូមិ</label><div class="dx-picker"><input id="f_village" autocomplete="off" value="'+esc(d.village||"")+'" placeholder="វាយ ឬជ្រើសរើសភូមិ"><div class="dx-list" id="villageList" hidden></div></div></div>'+
@@ -4129,6 +4131,7 @@ var qrcode = function() {
     document.getElementById("cancelTop").onclick=cancelForm;
     document.getElementById("cancelBtn").onclick=cancelForm;
     document.getElementById("savePatient").onclick=savePatientForm;
+    (function(){var ai=document.getElementById("f_age");if(ai)ai.addEventListener("blur",function(){ai.value=toWesternDigits(ai.value);});})();
     // photo
     function refreshPhoto(){
       var prev=document.getElementById("photoPrev");
@@ -4175,7 +4178,7 @@ var qrcode = function() {
     d.name=document.getElementById("f_name").value.trim();
     if(!d.name){toast("សូមបញ្ចូលឈ្មោះអ្នកជំងឺ",true);document.getElementById("f_name").focus();return;}
     d.sex=document.getElementById("f_sex").value;
-    d.age=document.getElementById("f_age").value.trim();
+    d.age=toWesternDigits(document.getElementById("f_age").value).trim();
     d.phone=document.getElementById("f_phone").value.trim();
     d.area=document.getElementById("f_area").value;
     d.village=document.getElementById("f_village").value.trim();
