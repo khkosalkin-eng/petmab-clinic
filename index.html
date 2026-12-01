@@ -384,6 +384,12 @@
   .trash-row .tr-btns{display:flex;gap:.5rem;flex-wrap:wrap}
   .trash-row .tr-btns .btn{flex:1;min-height:40px}
   .trash-list{max-height:55vh;overflow:auto}
+  .qlist{display:flex;flex-direction:column;gap:.3rem;margin:0 0 .6rem}
+  .qitem{display:flex;align-items:center;gap:.6rem;padding:.5rem .6rem;border-radius:10px;background:var(--surface);border:1px solid var(--border);cursor:pointer}
+  .qitem:hover{background:var(--surface-2)}
+  .qitem .qno{flex:none;min-width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;background:var(--accent-weak);color:var(--brand);font-weight:700;font-size:.85rem}
+  .qitem b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .qitem .qtime{color:var(--muted);font-size:.8rem;flex:none}
   .vno{display:inline-block;font-size:.7rem;font-weight:700;color:var(--brand);background:var(--accent-weak);border-radius:6px;padding:0 .35rem;margin-right:.3rem;vertical-align:middle}
   .cam-box{background:#000;border-radius:10px;overflow:hidden;aspect-ratio:4/3}
   .cam-box video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
@@ -3757,6 +3763,21 @@ var qrcode = function() {
   }
 
   /* ---------- patient list ---------- */
+  /* today's queue: visits dated today. No. = order of arrival (fixed); the list shows the latest examined/edited on top;
+     restored patients keep their time stamps, so they return to their old place */
+  function queueHtml(){
+    var today=todayISO(),items=[];
+    db.patients.forEach(function(p){(p.visits||[]).forEach(function(v){if(v.date===today)items.push({p:p,v:v});});});
+    if(!items.length)return "";
+    var key=function(x){return x.v.qAt||((x.v.date||"")+"T"+(x.v.time||"00:00"));};
+    var byArrival=items.slice().sort(function(a,b){return key(a)<key(b)?-1:key(a)>key(b)?1:0;});
+    byArrival.forEach(function(x,i){x.no=i+1;});
+    var show=items.slice().sort(function(a,b){var x=a.v.sAt||key(a),y=b.v.sAt||key(b);return x<y?1:x>y?-1:0;});
+    var rows=show.map(function(x){var t=x.v.sAt?new Date(x.v.sAt):null;
+      return '<div class="qitem" data-pid="'+esc(x.p.id)+'"><span class="qno">'+x.no+'</span><b>'+esc(x.p.name||"គ្មានឈ្មោះ")+'</b>'+
+        '<span class="qtime">'+(t?esc(khTime(t.getHours()+":"+String(t.getMinutes()).padStart(2,"0"))):"")+'</span></div>';}).join("");
+    return '<div class="sec-title">ថ្ងៃនេះ ('+items.length+')</div><div class="qlist">'+rows+'</div>';
+  }
   function renderList(){
     var el=document.getElementById("plist");
     var q=query.trim().toLowerCase();
@@ -3768,7 +3789,7 @@ var qrcode = function() {
     if(!db.patients.length){
       el.innerHTML='<div class="empty-list">មិនទាន់មានអ្នកជំងឺ។<br>ចុច «ថ្មី» ដើម្បីចុះឈ្មោះ។</div>';return;}
     if(!list.length){el.innerHTML='<div class="empty-list">រកមិនឃើញ «'+esc(query)+'»</div>';return;}
-    var h='<div class="pcount">'+list.length+' នាក់</div>';
+    var h=queueHtml()+'<div class="pcount">'+list.length+' នាក់</div>';
     list.forEach(function(p){
       var last=p.visits&&p.visits.length?fmtDate(p.visits[p.visits.length-1].date):"មិនទាន់ពិនិត្យ";
       var lastV=p.visits&&p.visits.length?p.visits[p.visits.length-1]:null;
@@ -3779,6 +3800,8 @@ var qrcode = function() {
         '<div class="pi-id num">'+esc(p.code||"")+'</div></div>';
     });
     el.innerHTML=h;
+    Array.prototype.forEach.call(el.querySelectorAll(".qitem"),function(it){
+      it.onclick=function(){selId=it.getAttribute("data-pid");view="patient";render();mainEl.scrollTop=0;};});
     Array.prototype.forEach.call(el.querySelectorAll(".pitem"),function(it){
       it.onclick=function(){selId=it.getAttribute("data-id");view="patient";render();
         mainEl.scrollTop=0;};
@@ -4628,6 +4651,7 @@ var qrcode = function() {
     d.treatment={meds:meds,advice:g("t_advice"),followUp:g("t_follow")};
     var pid=d._pid,isNew=d._new;
     delete d._pid;delete d._new;
+    d.sAt=new Date().toISOString();if(isNew||!d.qAt)d.qAt=d.sAt;
     var target=JSON.parse(JSON.stringify(p));
     if(isNew){target.visits=target.visits||[];target.visits.push(d);}
     else{var i=(target.visits||[]).findIndex(function(x){return x.id===d.id;});if(i>=0)target.visits[i]=d;}
