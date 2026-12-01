@@ -4751,6 +4751,7 @@ var qrcode = function() {
     }catch(e){setCloud("err");toast("លុបមិនបាន ("+shortErr(e)+")",true);return false;}
   }
   function openTrash(){
+    if(!isAdmin()){toast("មានតែ Admin ទើបមើលធុងបាន",true);return;}
     var items=trashList();
     var rows=items.length?items.map(function(p){
       var n=(p.visits||[]).length;
@@ -4824,7 +4825,7 @@ var qrcode = function() {
             '<select id="animStyle">'+[["slide","អូសចូល (ស្តង់ដារ)"],["fade","រលាយចូល"],["zoom","ពង្រីកចូល"],["rise","ឡើងលើ"],["none","គ្មាន animation"]].map(function(o){return '<option value="'+o[0]+'"'+(getVtStyle()===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>'+
           '<div style="margin-top:1rem;color:var(--muted);font-size:.8rem">អ្នកជំងឺសរុបៈ <b>'+db.patients.length+'</b> នាក់</div>'+
           (isAdmin()?'<button class="btn btn-ghost" id="reportBtn" style="margin-top:.6rem;width:100%">របាយការណ៍ (ប្រចាំថ្ងៃ · ខែ · ឆ្នាំ)</button>'+'\n':'')+
-          '<button class="btn btn-ghost" id="trashBtn" style="margin-top:.6rem;width:100%">ធុងអ្នកជំងឺដែលបានលុប ('+((db.trash||[]).length)+')</button>'+
+          (isAdmin()?'<button class="btn btn-ghost" id="trashBtn" style="margin-top:.6rem;width:100%">ធុងអ្នកជំងឺដែលបានលុប ('+((db.trash||[]).length)+')</button>':'')+
           '<div style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--border)">'+
             '<div style="color:var(--muted);font-size:.8rem;margin-bottom:.5rem">ចូលដោយ៖ <b>'+esc((session&&(session.name||session.username))||"")+'</b>'+(isAdmin()?' (Admin)':'')+'</div>'+
             '<button class="btn btn-danger" id="logoutBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> ចាកចេញ (Logout)</button>'+
