@@ -3562,35 +3562,7 @@ var qrcode = function() {
   function toWesternDigits(v){return String(v==null?"":v).replace(/[\u17E0-\u17E9]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0x17E0+48);});}
   /* patient name: Latin words that are in the built-in list of common Khmer names are written in Khmer (approximate; other words stay as typed) */
   var KH_NAME_MAP={"sokha": "សុខា", "sophea": "សុភា", "sopheap": "សុភាព", "srey": "ស្រី", "srei": "ស្រី", "chan": "ចាន់", "chanthy": "ចន្ថី", "vichea": "វិជ្ជា", "kosal": "កុសល", "dara": "ដារា", "sreymom": "ស្រីម៉ុំ", "sovan": "សុវណ្ណ", "vannak": "វណ្ណៈ", "rith": "រិទ្ធ", "sok": "សុខ", "pov": "ពៅ", "mony": "មុនី", "sokhom": "សុខុម", "piseth": "ពិសិដ្ឋ", "sophal": "សុផល", "channy": "ចន្នី", "nary": "ណារី", "sreyneang": "ស្រីនាង", "bopha": "បុប្ផា", "sambo": "សំបូ", "sarun": "សារុន", "ratana": "រតនា", "thida": "ធីដា", "kimlong": "គឹមឡុង", "vuthy": "វុទ្ធី", "navy": "ណាវី", "samnang": "សំណាង", "vanna": "វណ្ណា", "chenda": "ចិន្តា"};
-  /* phonetic fallback: letters -> Khmer consonants and vowel signs (approximate) */
-  var LAT_CONS=[["ng","ង"],["nh","ញ"],["ch","ច"],["kh","ខ"],["ph","ផ"],["th","ថ"],["sh","ស"],["b","ប"],["c","ច"],["d","ដ"],["f","ហ្វ"],["g","គ"],["h","ហ"],["j","ជ"],["k","ក"],["l","ល"],["m","ម"],["n","ន"],["p","ព"],["q","ក"],["r","រ"],["s","ស"],["t","ត"],["v","វ"],["w","វ"],["x","ក្ស"],["y","យ"],["z","ស"]];
-  var LAT_VOW=[["ou",["ូ","អ៊ូ"]],["ei",["ី","អី"]],["ai",["ៃ","អៃ"]],["ao",["ៅ","អៅ"]],["oe",["ឺ","អឺ"]],["ea",["ៀ","អៀ"]],["a",["ា","អា"]],["e",["ែ","អែ"]],["i",["ិ","អិ"]],["o",["ោ","អោ"]],["u",["ុ","អ៊ុ"]]];
-  function latinWordToKhmer(word){
-    var w=word.toLowerCase(),out="",i=0,afterCons=false;
-    while(i<w.length){
-      var m=null;
-      for(var k=0;k<LAT_VOW.length&&!m;k++){var key=LAT_VOW[k][0];if(w.substr(i,key.length)===key)m={len:key.length,sign:LAT_VOW[k][1][0],ind:LAT_VOW[k][1][1]};}
-      if(m){out+=afterCons?m.sign:m.ind;afterCons=false;i+=m.len;continue;}
-      var c=null;
-      for(var j=0;j<LAT_CONS.length&&!c;j++){var ck=LAT_CONS[j][0];if(w.substr(i,ck.length)===ck)c={len:ck.length,ch:LAT_CONS[j][1]};}
-      if(c){out+=c.ch;afterCons=true;i+=c.len;continue;}
-      out+=word.charAt(i);afterCons=false;i++;
-    }
-    return out;
-  }
-  /* Latin words become Khmer (known name first, otherwise the phonetic rules); Khmer words are never changed.
-     keepLast: while typing, the word still being typed stays as typed until space, leaving the box or save */
-  function romanToKhmerName(t,keepLast){
-    if(!t||!/[A-Za-z]/.test(t))return t;
-    var parts=t.split(/(\s+)/);
-    var last=parts.length-1;
-    return parts.map(function(w,idx){
-      if(!/[A-Za-z]/.test(w)||/[\u1780-\u17FF]/.test(w))return w;
-      if(keepLast&&idx===last)return w;
-      var k=w.toLowerCase();
-      return Object.prototype.hasOwnProperty.call(KH_NAME_MAP,k)?KH_NAME_MAP[k]:latinWordToKhmer(w);
-    }).join("");
-  }
+  function romanToKhmerName(t){if(!t||/[\u1780-\u17FF]/.test(t)||!/[A-Za-z]/.test(t))return t;return t.split(/(\s+)/).map(function(w){var k=w.toLowerCase();return Object.prototype.hasOwnProperty.call(KH_NAME_MAP,k)?KH_NAME_MAP[k]:w;}).join("");}
   function num(v){v=parseFloat(toWesternDigits(v));return isNaN(v)?null:v;}
   /* BP accepts mmHg (120/65) or cmHg (12/6.5): values up to 30 are x10 */
   function bpS(v){var n=bpN(v);return n==null?String(v||"").trim():String(n);}
@@ -4194,9 +4166,7 @@ var qrcode = function() {
     document.getElementById("cancelTop").onclick=cancelForm;
     document.getElementById("cancelBtn").onclick=cancelForm;
     document.getElementById("savePatient").onclick=savePatientForm;
-    (function(){var ni=document.getElementById("f_name");if(!ni)return;
-      ni.addEventListener("input",function(){var v=ni.value,nv=romanToKhmerName(v,!/\s$/.test(v));if(nv!==v)ni.value=nv;});
-      ni.addEventListener("blur",function(){ni.value=romanToKhmerName(ni.value,false);});})();
+    (function(){var ni=document.getElementById("f_name");if(ni)ni.addEventListener("blur",function(){ni.value=romanToKhmerName(ni.value);});})();
     (function(){var ai=document.getElementById("f_age");if(ai)ai.addEventListener("blur",function(){ai.value=toWesternDigits(ai.value);});})();
     // photo
     function refreshPhoto(){
@@ -4274,7 +4244,7 @@ var qrcode = function() {
   }
   async function savePatientForm(){
     var d=draft;
-    d.name=romanToKhmerName(document.getElementById("f_name").value.trim(),false);
+    d.name=romanToKhmerName(document.getElementById("f_name").value.trim());
     if(!d.name){toast("សូមបញ្ចូលឈ្មោះអ្នកជំងឺ",true);document.getElementById("f_name").focus();return;}
     d.sex=document.getElementById("f_sex").value;
     d.age=toWesternDigits(document.getElementById("f_age").value).trim();
