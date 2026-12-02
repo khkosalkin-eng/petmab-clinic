@@ -3856,6 +3856,7 @@ var qrcode = function() {
       '</div>'+
       (p.address?'<div class="phead-meta"><span>អាសយដ្ឋាន <b>'+esc(p.address)+'</b></span></div>':'')+
       (p.allergy?'<div class="phead-meta"><span class="pill f-crit">ប្រតិកម្ម/អាលែកហ្ស៊ី</span> <b>'+esc(p.allergy)+'</b></div>':'')+
+      (p.bcomplete?'<div class="phead-meta"><span class="pill f-ok">ធ្លាប់ប្រើ B.complete</span></div>':'')+
       '</div></div>'+
       keyStrip(p,visits)+
       '<div class="phead-actions">'+
@@ -4044,7 +4045,7 @@ var qrcode = function() {
       '<div class="sheet-grid"><div style="grid-column:1/-1"><span>អាសយដ្ឋាន៖ </span>'+esc(p.address||"—")+'</div></div>'+
       '<div class="sheet-grid">'+
         '<div><span>កាលបរិច្ឆេទ៖ </span>'+esc(fmtDate(v.date))+(v.time?'   '+esc(khTime(v.time)):'')+'</div>'+
-        (p.allergy?'<div><span>អាលែកហ្ស៊ី៖ </span><b>'+esc(p.allergy)+'</b></div>':'<div></div>')+
+        (p.allergy?'<div><span>អាលែកហ្ស៊ី៖ </span><b>'+esc(p.allergy)+'</b></div>':(p.bcomplete?'<div><span>ធ្លាប់ប្រើ B.complete</span></div>':'<div></div>'))+
       '</div>'+
       (vit.length?'<div class="sheet-sec"><h4>សញ្ញាជីវិត</h4><div class="sheet-vit"><span>'+vit.map(esc).join('</span><span>')+'</span></div></div>':'')+
       '<div class="sheet-sec"><h4>សញ្ញាតម្អូញ / រោគសញ្ញា</h4><div class="sheet-free">'+(ex.complaint?esc(ex.complaint):"—")+'</div></div>'+
@@ -4126,7 +4127,7 @@ var qrcode = function() {
   /* ---------- patient form ---------- */
   function startNewPatient(){
     draft={_new:true,id:uid(),code:"(ថ្មី)",
-      name:"",sex:"",age:"",dob:"",phone:"",area:"",village:"",address:"",allergy:"",photo:"",visits:[]};
+      name:"",sex:"",age:"",dob:"",phone:"",area:"",village:"",address:"",allergy:"",bcomplete:false,photo:"",visits:[]};
     view="patientform";render();mainEl.scrollTop=0;
   }
   function startEditPatient(id){var p=patientById(id);if(!p)return;
@@ -4179,6 +4180,7 @@ var qrcode = function() {
         field("area","សង្កាត់ / ឃុំ",'<select id="f_area"><option value="">— ជ្រើស —</option>'+AREAS.map(function(a){return '<option value="'+esc(a)+'"'+(d.area===a?" selected":"")+'>'+esc(a)+'</option>';}).join("")+'</select>')+
         '<div class="field col-full"><label for="f_village">ភូមិ</label><div class="dx-picker"><input id="f_village" autocomplete="off" value="'+esc(d.village||"")+'" placeholder="វាយ ឬជ្រើសរើសភូមិ"><div class="dx-list" id="villageList" hidden></div></div></div>'+
         field("allergy","ប្រតិកម្ម / អាលែកហ្ស៊ី (បើមាន)",'<input id="f_allergy" value="'+esc(d.allergy)+'" placeholder="ឧ. Penicillin">',false,"col-full")+
+        '<div class="field col-full"><div class="sym-chips"><label class="sym"><input type="checkbox" id="f_bcomplete"'+(d.bcomplete?' checked':'')+'><span>ធ្លាប់ប្រើ B.complete</span></label></div></div>'+
       '</div></div>'+
       '<div class="form-actions">'+
         '<button class="btn btn-ghost" id="cancelBtn">បោះបង់</button>'+
@@ -4274,6 +4276,7 @@ var qrcode = function() {
     d.village=document.getElementById("f_village").value.trim();
     d.address=[d.village,d.area].filter(Boolean).join(", ");
     d.allergy=document.getElementById("f_allergy").value.trim();
+    d.bcomplete=!!document.getElementById("f_bcomplete").checked;
     var btn=document.getElementById("savePatient");
     if(btn){btn.disabled=true;btn.textContent="កំពុងរក្សាទុក...";}
     setCloud("sync");
