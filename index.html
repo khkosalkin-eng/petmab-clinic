@@ -19,7 +19,7 @@
   /* Layout: sidebar patient list + main panel; stacks to one column on phone.
      Clinical palette — desaturated teal accent on cool slate neutrals. */
   :root{
-    --bg:#ecf0f3; --sil:#a8730a; --surface:#ffffff; --surface-2:#f4f6f9; --raise:#eef2f5;
+    --bg:#ecf0f3; --sil:#a8730a; --med-bg:#fff4d6; --med-bd:#e2b24a; --surface:#ffffff; --surface-2:#f4f6f9; --raise:#eef2f5;
     --sidebar-bg:#f9fbfc;
     --border:#e3e8ed; --border-strong:#ccd5dc;
     --fg:#0f1b22; --muted:#55646e; --faint:#8995a0;
@@ -38,7 +38,7 @@
     color-scheme:light;
   }
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-    --bg:#0c1216; --sil:#f0c24b; --surface:#131e23; --surface-2:#18242a; --raise:#1e2b32;
+    --bg:#0c1216; --sil:#f0c24b; --med-bg:#33290f; --med-bd:#9b7a22; --surface:#131e23; --surface-2:#18242a; --raise:#1e2b32;
     --sidebar-bg:#101a1f;
     --border:#25353c; --border-strong:#32464f;
     --fg:#e6edf0; --muted:#97a7af; --faint:#70828b;
@@ -55,7 +55,7 @@
     color-scheme:dark;
   }}
   :root[data-theme="dark"]{
-    --bg:#0c1216; --sil:#f0c24b; --surface:#131e23; --surface-2:#18242a; --raise:#1e2b32;
+    --bg:#0c1216; --sil:#f0c24b; --med-bg:#33290f; --med-bd:#9b7a22; --surface:#131e23; --surface-2:#18242a; --raise:#1e2b32;
     --sidebar-bg:#101a1f;
     --border:#25353c; --border-strong:#32464f;
     --fg:#e6edf0; --muted:#97a7af; --faint:#70828b;
@@ -384,6 +384,10 @@
   .trash-row .tr-btns{display:flex;gap:.5rem;flex-wrap:wrap}
   .trash-row .tr-btns .btn{flex:1;min-height:40px}
   .trash-list{max-height:55vh;overflow:auto}
+  /* medicine name box: its own colour so it stands out from the other boxes */
+  .med-name,.field input.med-name{background:var(--med-bg);border-color:var(--med-bd)}
+  .med-name:focus,.field input.med-name:focus{border-color:var(--accent)}
+  .med-name::placeholder{color:var(--muted)}
   .qlist{display:flex;flex-direction:column;gap:.3rem;margin:0 0 .6rem}
   .qitem{display:flex;align-items:center;gap:.6rem;padding:.5rem .6rem;border-radius:10px;background:var(--surface);border:1px solid var(--border);cursor:pointer}
   .qitem:hover{background:var(--surface-2)}
